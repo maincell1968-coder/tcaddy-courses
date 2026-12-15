@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TCaddy — Editor di mappatura campi (prototipo)</title>
+<title>TCaddy — Course mapping editor (prototype)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   body{margin:0;font-family:system-ui,sans-serif;display:flex;height:100vh}
@@ -29,55 +29,55 @@
 <body>
 <div id="map"></div>
 <div id="panel">
-  <h1>TCaddy · Editor campi</h1>
+  <h1>TCaddy · Course editor</h1>
   <div class="sub" id="courseName"></div>
   <div class="holes" id="holes"></div>
   <h2 id="holeTitle"></h2>
   <div class="row">
     <div><label>Par</label><input id="par" type="number" min="3" max="6"></div>
     <div><label>Stroke index</label><input id="si" type="number" min="1" max="18"></div>
-    <div><label>Linea (m)</label><input id="linelen" disabled></div>
+    <div><label>Line (m)</label><input id="linelen" disabled></div>
   </div>
   <div class="row">
-    <div><label>Dist. bianca (m)</label><input id="dw" type="number"></div>
-    <div><label>Dist. gialla (m)</label><input id="dy" type="number"></div>
-    <div><label>Dist. rossa (m)</label><input id="dr" type="number"></div>
+    <div><label>White dist. (m)</label><input id="dw" type="number"></div>
+    <div><label>Yellow dist. (m)</label><input id="dy" type="number"></div>
+    <div><label>Red dist. (m)</label><input id="dr" type="number"></div>
   </div>
-  <button class="act ghost" id="regen">Rigenera landing area dal par</button>
+  <button class="act ghost" id="regen">Regenerate landing areas from par</button>
   <div class="row">
-    <button class="act ghost" id="addLanding">+ Landing (clic sulla mappa)</button>
-    <button class="act ghost" id="removeLanding">− Ultima landing</button>
+    <button class="act ghost" id="addLanding">+ Landing</button>
+    <button class="act ghost" id="removeLanding">− Last landing</button>
   </div>
-  <div style="font-size:12px;color:#444">Aggiungi o togli landing a mano: il numero non è più legato al par (l'editor avvisa, non blocca). Maiusc+clic su una landing la rimuove.</div>
+  <div style="font-size:12px;color:#444">Add or remove landings manually: the count is no longer tied to par (the editor warns, it does not block). Shift+click a landing to remove it.</div>
   <div id="checks"></div>
-  <h2>Campo</h2>
+  <h2>Course</h2>
   <div id="courseChecks" style="font-size:12px"></div>
-  <button class="act" id="export">Esporta JSON del campo</button>
-  <button class="act ghost" id="importBtn">Importa JSON…</button>
+  <button class="act" id="export">Export course JSON</button>
+  <button class="act ghost" id="importBtn">Import JSON…</button>
   <input type="file" id="importFile" accept=".json" style="display:none">
-  <h2>Nuovo campo (es. Conero)</h2>
+  <h2>New course (e.g. Conero)</h2>
   <div class="row">
-    <input id="placeSearch" value="Conero Golf Club" style="width:190px" aria-label="Cerca campo o luogo">
-    <button class="act ghost" id="goPlace">Vai</button>
+    <input id="placeSearch" value="Conero Golf Club" style="width:190px" aria-label="Search for a course or place">
+    <button class="act ghost" id="goPlace">Go</button>
   </div>
-  <button class="act ghost" id="newCourse">Nuovo campo vuoto</button>
-  <button class="act ghost" id="addHole">Aggiungi buca (2 clic)</button>
-  <button class="act ghost" id="osmRef">Riferimento OSM golf</button>
-  <div id="placeStatus" style="font-size:12px;margin-top:6px;color:#444">Per un campo nuovo: cerca il campo, crea il campo vuoto, poi aggiungi le buche con 2 clic (tee giallo, centro green).</div>
+  <button class="act ghost" id="newCourse">New empty course</button>
+  <button class="act ghost" id="addHole">Add hole (2 clicks)</button>
+  <button class="act ghost" id="osmRef">OSM golf reference</button>
+  <div id="placeStatus" style="font-size:12px;margin-top:6px;color:#444">For a new course: search for the course, create the empty course, then add holes with 2 clicks (yellow tee, green center).</div>
   <div class="legend">
-    <span class="dot" style="background:#fff"></span>tee bianco
-    <span class="dot" style="background:#ffd400"></span>giallo
-    <span class="dot" style="background:#e53935"></span>rosso
-    <span class="dot" style="background:#2e9e5b"></span>centro green
+    <span class="dot" style="background:#fff"></span>white tee
+    <span class="dot" style="background:#ffd400"></span>yellow
+    <span class="dot" style="background:#e53935"></span>red
+    <span class="dot" style="background:#2e9e5b"></span>green center
     <span class="dot" style="background:#fb8c00"></span>landing area<br>
-    Trascina i punti sulla mappa satellitare: la playing line si aggiorna.
-    Su un campo nuovo, «Aggiungi buca» crea tee e green con 2 clic e propone
-    le landing area dal par stimato. Con «+ Landing» ne aggiungi una a mano
-    (clic sulla mappa), con «− Ultima landing» o Maiusc+clic la rimuovi:
-    il numero può differire dal par, l'editor avvisa senza bloccare.
-    Le distanze ufficiali si inseriscono dalla scorecard; se si scostano
-    dalla linea oltre l'8% l'editor avvisa. Dati mappa © OpenStreetMap
-    contributors; immagini Esri World Imagery.
+    Drag the points on the satellite map: the playing line updates.
+    On a new course, “Add hole” creates tee and green with 2 clicks and suggests
+    landing areas from the estimated par. With “+ Landing” you add one manually
+    (click on the map), with “− Last landing” or Shift+click you remove it:
+    the count may differ from par; the editor warns without blocking.
+    Official distances are entered from the scorecard; if they deviate
+    from the line by more than 8% the editor warns. Map data © OpenStreetMap
+    contributors; imagery Esri World Imagery.
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -87,26 +87,26 @@ let cur = 0, layer = L.layerGroup();
 const map = L.map('map');
 const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {attribution:'Esri World Imagery'});
 const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap contributors'});
-sat.addTo(map); L.control.layers({Satellite:sat, Mappa:osm}).addTo(map); layer.addTo(map);
+sat.addTo(map); L.control.layers({Satellite:sat, Map:osm}).addTo(map); layer.addTo(map);
 const refLayer = L.layerGroup().addTo(map);
 const tempLayer = L.layerGroup().addTo(map);
 let placing = null;
 let placingLanding = false;
 function setStatus(t){const el=document.getElementById('placeStatus'); if(el) el.textContent=t;}
-function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'campo';}
+function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'course';}
 map.on('click', e=>{
   if(placingLanding){
     const h=DATA.holes[cur]; if(!h){placingLanding=false;return;}
     h.landing_areas.push({lat:+e.latlng.lat.toFixed(6),lon:+e.latlng.lng.toFixed(6),radius_m:25});
     sortLandings(h); rebuildLine(h); placingLanding=false; render();
-    setStatus(`Landing aggiunta sulla buca ${h.number} (ora ${h.landing_areas.length}). Trascinala sul punto giusto; Maiusc+clic la rimuove.`);
+    setStatus(`Landing added on hole ${h.number} (now ${h.landing_areas.length}). Drag it to the right spot; Shift+click removes it.`);
     return;
   }
   if(!placing) return;
   if(placing.step===0){
     placing.tee=e.latlng; placing.step=1;
     L.circleMarker(e.latlng,{radius:8,color:'#222',weight:1,fillColor:'#ffd400',fillOpacity:.95}).addTo(tempLayer);
-    setStatus('Tee giallo piazzato. Ora clicca il centro del green.');
+    setStatus('Yellow tee placed. Now click the center of the green.');
     return;
   }
   const tee=placing.tee, green=e.latlng;
@@ -122,7 +122,7 @@ map.on('click', e=>{
   rebuildLine(hole);
   DATA.holes.push(hole); cur=DATA.holes.length-1;
   placing=null; tempLayer.clearLayers(); render();
-  setStatus(`Buca ${hole.number} creata: par ${par} stimato dalla distanza (${Math.round(d)} m). Trascina tee bianco e rosso sulle partenze vere, sposta le landing sul dogleg, poi inserisci par, stroke index e distanze ufficiali.`);
+  setStatus(`Hole ${hole.number} created: par ${par} estimated from the distance (${Math.round(d)} m). Drag the white and red tees onto the real tee boxes, move the landings onto the dogleg, then enter par, stroke index and official distances.`);
 });
 
 const R=6371000, rad=d=>d*Math.PI/180;
@@ -155,22 +155,22 @@ function rebuildLine(h){
 function holeChecks(h){
   const e=[],w=[],L0=lineLen(h.playing_line);
   const exp=h.par<=3?0:(h.par===4?1:2);
-  if(h.landing_areas.length!==exp)w.push(`landing area: ${h.landing_areas.length}, attese ${exp} per par ${h.par} (scelta manuale: ok se è il dogleg a richiederlo)`);
+  if(h.landing_areas.length!==exp)w.push(`landing areas: ${h.landing_areas.length}, expected ${exp} for par ${h.par} (manual choice: fine if the dogleg requires it)`);
   for(const c of['white','yellow','red']){
-    if(!h.tees[c]){w.push(`tee ${c} assente`);continue;}
+    if(!h.tees[c]){w.push(`tee ${c} missing`);continue;}
     const d=h.tees[c].official_distance_m;
-    if(d==null)w.push(`distanza ufficiale ${c} da inserire`);
-    else if(Math.abs(d-L0)/L0>0.08)w.push(`distanza ${c} ${d} m vs linea ${Math.round(L0)} m: scarto oltre 8%`);
+    if(d==null)w.push(`official distance ${c} to be entered`);
+    else if(Math.abs(d-L0)/L0>0.08)w.push(`distance ${c} ${d} m vs line ${Math.round(L0)} m: deviation over 8%`);
   }
   return{e,w};
 }
 function courseChecks(){
   const e=[],w=[],hs=DATA.holes;
-  if(![9,18].includes(hs.length))w.push(`${hs.length} buche (attese 9 o 18)`);
+  if(![9,18].includes(hs.length))w.push(`${hs.length} holes (expected 9 or 18)`);
   const sis=hs.map(h=>h.stroke_index);
   if(sis.every(s=>s!=null)){const s=[...sis].sort((a,b)=>a-b);
-    if(JSON.stringify(s)!==JSON.stringify(hs.map((_,i)=>i+1)))e.push('stroke index non è una permutazione di 1..N');}
-  else w.push('stroke index incompleto');
+    if(JSON.stringify(s)!==JSON.stringify(hs.map((_,i)=>i+1)))e.push('stroke index is not a permutation of 1..N');}
+  else w.push('stroke index incomplete');
   const done=hs.filter(h=>{const c=holeChecks(h);return!c.e.length&&!c.w.length;}).length;
   return{e,w,done};
 }
@@ -193,23 +193,23 @@ function draw(fit=true){
   for(const c of['white','yellow','red']) if(h.tees[c])
     marker(h.tees[c].lat,h.tees[c].lon,colors[c],`Tee ${c}`,ll=>{h.tees[c].lat=+ll.lat.toFixed(6);h.tees[c].lon=+ll.lng.toFixed(6);rebuildLine(h);});
   h.landing_areas.forEach((l,i)=>{L.circle([l.lat,l.lon],{radius:l.radius_m,color:'#fb8c00',fillOpacity:.25}).addTo(layer);
-    marker(l.lat,l.lon,'#fb8c00',`Landing ${i+1} (Maiusc+clic per rimuovere)`,ll=>{l.lat=+ll.lat.toFixed(6);l.lon=+ll.lng.toFixed(6);rebuildLine(h);},
-      ()=>{h.landing_areas.splice(i,1);rebuildLine(h);render();setStatus(`Landing ${i+1} rimossa dalla buca ${h.number} (ora ${h.landing_areas.length}).`);});});
-  marker(h.green_center.lat,h.green_center.lon,'#2e9e5b','Centro green',ll=>{h.green_center.lat=+ll.lat.toFixed(6);h.green_center.lon=+ll.lng.toFixed(6);rebuildLine(h);});
+    marker(l.lat,l.lon,'#fb8c00',`Landing ${i+1} (Shift+click to remove)`,ll=>{l.lat=+ll.lat.toFixed(6);l.lon=+ll.lng.toFixed(6);rebuildLine(h);},
+      ()=>{h.landing_areas.splice(i,1);rebuildLine(h);render();setStatus(`Landing ${i+1} removed from hole ${h.number} (now ${h.landing_areas.length}).`);});});
+  marker(h.green_center.lat,h.green_center.lon,'#2e9e5b','Green center',ll=>{h.green_center.lat=+ll.lat.toFixed(6);h.green_center.lon=+ll.lng.toFixed(6);rebuildLine(h);});
   if(fit)map.fitBounds(L.latLngBounds(h.playing_line.map(p=>[p[1],p[0]])).pad(0.35));
 }
 function render(){
   if(!DATA.holes.length){
-    document.getElementById('courseName').textContent=`${DATA.course.name} · campo nuovo, nessuna buca ancora`;
-    document.getElementById('holeTitle').textContent='Usa «Aggiungi buca (2 clic)»';
+    document.getElementById('courseName').textContent=`${DATA.course.name} · new course, no holes yet`;
+    document.getElementById('holeTitle').textContent='Use “Add hole (2 clicks)”';
     document.getElementById('holes').innerHTML='';
     document.getElementById('checks').innerHTML='';
-    document.getElementById('courseChecks').innerHTML='0 buche. Clicca il tee giallo e poi il centro del green per la buca 1.';
+    document.getElementById('courseChecks').innerHTML='0 holes. Click the yellow tee, then the center of the green, for hole 1.';
     layer.clearLayers(); return;
   }
   const h=DATA.holes[cur];
-  document.getElementById('courseName').textContent=`${DATA.course.name} · ${DATA.course.city||''} · fonte: ${DATA.course.source}`;
-  document.getElementById('holeTitle').textContent=`Buca ${h.number} — par ${h.par}`;
+  document.getElementById('courseName').textContent=`${DATA.course.name} · ${DATA.course.city||''} · source: ${DATA.course.source}`;
+  document.getElementById('holeTitle').textContent=`Hole ${h.number} — par ${h.par}`;
   const hb=document.getElementById('holes'); hb.innerHTML='';
   DATA.holes.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.number;
     if(i===cur)b.classList.add('sel');
@@ -222,10 +222,10 @@ function render(){
   document.getElementById('checks').innerHTML =
     c.e.map(x=>`<div class="err">✖ ${x}</div>`).join('') +
     c.w.map(x=>`<div class="warn">⚠ ${x}</div>`).join('') +
-    (!c.e.length&&!c.w.length?'<div class="ok">✔ buca completa</div>':'');
+    (!c.e.length&&!c.w.length?'<div class="ok">✔ hole complete</div>':'');
   const cc=courseChecks();
   document.getElementById('courseChecks').innerHTML =
-    `<div>Buche complete: <b>${cc.done}/${DATA.holes.length}</b></div>` +
+    `<div>Holes complete: <b>${cc.done}/${DATA.holes.length}</b></div>` +
     cc.e.map(x=>`<div class="err">✖ ${x}</div>`).join('') + cc.w.map(x=>`<div class="warn">⚠ ${x}</div>`).join('');
   draw();
 }
@@ -234,36 +234,36 @@ bind('par',v=>{const h=DATA.holes[cur];h.par=+v||4;adjustLandings(h);rebuildLine
 bind('si',v=>{DATA.holes[cur].stroke_index=v===''?null:+v;});
 for(const[id,c]of[['dw','white'],['dy','yellow'],['dr','red']])
   bind(id,v=>{const h=DATA.holes[cur]; if(h.tees[c])h.tees[c].official_distance_m=v===''?null:+v;});
-document.getElementById('regen').onclick=()=>{const h=DATA.holes[cur];if(!h)return;h.landing_areas=landings(h.playing_line,h.par);rebuildLine(h);render();setStatus('Landing rigenerate dal par: le posizioni manuali sono state sostituite dalle proposte automatiche.');};
-document.getElementById('addLanding').onclick=()=>{const h=DATA.holes[cur];if(!h){setStatus('Prima crea o seleziona una buca.');return;}
-  placingLanding=true; setStatus(`Clicca sulla mappa dove vuoi la nuova landing della buca ${h.number} (es. sul dogleg).`);};
-document.getElementById('removeLanding').onclick=()=>{const h=DATA.holes[cur];if(!h||!h.landing_areas.length){setStatus('Nessuna landing da rimuovere su questa buca.');return;}
-  h.landing_areas.pop(); rebuildLine(h); render(); setStatus(`Ultima landing rimossa dalla buca ${h.number} (ora ${h.landing_areas.length}).`);};
+document.getElementById('regen').onclick=()=>{const h=DATA.holes[cur];if(!h)return;h.landing_areas=landings(h.playing_line,h.par);rebuildLine(h);render();setStatus('Landings regenerated from par: manual positions have been replaced by the automatic suggestions.');};
+document.getElementById('addLanding').onclick=()=>{const h=DATA.holes[cur];if(!h){setStatus('First create or select a hole.');return;}
+  placingLanding=true; setStatus(`Click on the map where you want the new landing for hole ${h.number} (e.g. on the dogleg).`);};
+document.getElementById('removeLanding').onclick=()=>{const h=DATA.holes[cur];if(!h||!h.landing_areas.length){setStatus('No landing to remove on this hole.');return;}
+  h.landing_areas.pop(); rebuildLine(h); render(); setStatus(`Last landing removed from hole ${h.number} (now ${h.landing_areas.length}).`);};
 document.getElementById('goPlace').onclick=async()=>{
   const q=document.getElementById('placeSearch').value.trim(); if(!q)return;
-  setStatus('Cerco…');
+  setStatus('Searching…');
   try{
     const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));
     const j=await r.json();
-    if(!j.length){setStatus('Luogo non trovato: prova con il nome del circolo o della città.');return;}
+    if(!j.length){setStatus('Place not found: try the club or city name.');return;}
     map.setView([+j[0].lat,+j[0].lon],16);
-    setStatus('Trovato: '+j[0].display_name);
-  }catch(err){setStatus('Ricerca non riuscita (rete?): riprova tra poco.');}
+    setStatus('Found: '+j[0].display_name);
+  }catch(err){setStatus('Search failed (network?): try again shortly.');}
 };
 document.getElementById('newCourse').onclick=()=>{
-  const name=prompt('Nome del campo','Conero Golf Club'); if(!name)return;
-  DATA={course:{id:slugify(name),name:name,city:'',country:'IT',holes_count:18,source:'mappatura manuale editor',version:1,mapped_by:['editor'],validated:false,draft:true},holes:[]};
+  const name=prompt('Course name','Conero Golf Club'); if(!name)return;
+  DATA={course:{id:slugify(name),name:name,city:'',country:'IT',holes_count:18,source:'manual editor mapping',version:1,mapped_by:['editor'],validated:false,draft:true},holes:[]};
   cur=0; placing=null; tempLayer.clearLayers(); refLayer.clearLayers(); render();
-  setStatus('Campo vuoto creato. Ora «Aggiungi buca (2 clic)»: prima il tee giallo, poi il centro del green.');
+  setStatus('Empty course created. Now “Add hole (2 clicks)”: first the yellow tee, then the center of the green.');
 };
 document.getElementById('addHole').onclick=()=>{
   placing={step:0}; tempLayer.clearLayers();
-  setStatus('Clicca sulla mappa il tee giallo della nuova buca.');
+  setStatus('Click the yellow tee of the new hole on the map.');
 };
 document.getElementById('osmRef').onclick=async()=>{
   const c=map.getCenter();
   const query=`[out:json][timeout:25];(way["golf"~"hole|tee|green|fairway"](around:3000,${c.lat},${c.lng});node["golf"](around:3000,${c.lat},${c.lng}););out geom;`;
-  setStatus('Carico il riferimento OpenStreetMap…');
+  setStatus('Loading the OpenStreetMap reference…');
   try{
     const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(query)});
     const j=await r.json(); refLayer.clearLayers();
@@ -280,13 +280,13 @@ document.getElementById('osmRef').onclick=async()=>{
         L.circleMarker([el.lat,el.lon],{radius:5,color:'#222',weight:1,fillColor:col,fillOpacity:.9}).bindTooltip(label).addTo(refLayer); n++;
       }
     }
-    setStatus(n?`Riferimento OSM caricato: ${n} elementi golf entro 3 km.`:'Nessun elemento golf OSM entro 3 km: qui la mappatura parte da zero.');
-  }catch(err){setStatus('Overpass non ha risposto (può essere saturo): riprova tra poco.');}
+    setStatus(n?`OSM reference loaded: ${n} golf features within 3 km.`:'No OSM golf features within 3 km: mapping here starts from scratch.');
+  }catch(err){setStatus('Overpass did not respond (it may be overloaded): try again shortly.');}
 };
 document.getElementById('export').onclick=()=>{
   const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=(DATA.course.id||'campo')+'.json';a.click();};
+  a.download=(DATA.course.id||'course')+'.json';a.click();};
 document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
 document.getElementById('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;
   f.text().then(t=>{DATA=JSON.parse(t);cur=0;render();});};

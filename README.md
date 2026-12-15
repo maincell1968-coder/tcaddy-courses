@@ -1,33 +1,94 @@
-# TCaddy Courses — editor e dati dei campi da golf
+# TCaddy Courses — golf course editor and data
 
-Strumenti e dati per mappare i campi da golf nel formato TCaddy: tee bianchi/gialli/rossi, centro del green, playing line con landing area, distanze ufficiali.
+Tools and data to map golf courses
+in the TCaddy format:
+white/yellow/red tees, green centre,
+playing line with landing areas,
+official distances.
 
-## L'editor
+## The editor
 
-Apri `index.html` nel browser (nessuna installazione): mappa satellitare, punti trascinabili, playing line automatica, controlli live, export/import JSON.
+Open `index.html` in your browser.
+No installation needed.
+Satellite map, draggable points,
+automatic playing line, live checks,
+JSON export/import.
 
-- **Nuovo campo:** cerca il campo, «Nuovo campo vuoto», poi «Aggiungi buca (2 clic)»: tee giallo, centro green. Il par è stimato dalla distanza; tee bianco/rosso e landing area si trascinano sulle posizioni vere.
-- **Landing area:** proposte automatiche dal par (par 4: 1, par 5: 2), aggiungibili e rimovibili a mano con «+ Landing» (clic sulla mappa), «− Ultima landing» e Maiusc+clic su una landing. Il numero può differire dal par: l'editor avvisa senza bloccare.
-- **Riferimento OSM:** il pulsante «Riferimento OSM golf» carica tee, green e fairway di OpenStreetMap entro 3 km come guida visiva.
-- **Distanze ufficiali:** si inseriscono dalla scorecard; se si scostano dalla playing line oltre l'8% l'editor avvisa.
+- **New course:** search for the course,
+  then "New empty course",
+  then "Add hole (2 clicks)":
+  yellow tee, green centre.
+  Par is estimated from the distance.
+  Drag the white/red tees and landing areas
+  onto their true positions.
+- **Landing areas:** proposed automatically
+  from the par (par 4: 1, par 5: 2).
+  Add or remove them by hand
+  with "+ Landing" (click on the map),
+  "− Last landing",
+  and Shift+click on a landing area.
+  Their number may differ from the par:
+  the editor warns, but does not block.
+- **OSM reference:** the "OSM golf reference" button
+  loads OpenStreetMap tees, greens and fairways
+  within 3 km, as a visual guide.
+- **Official distances:** enter them
+  from the scorecard.
+  If they differ from the playing line
+  by more than 8%, the editor warns.
 
-Con GitHub Pages attivo su questo repository, l'editor è raggiungibile anche online all'indirizzo del sito Pages.
+With GitHub Pages enabled on this repository,
+the editor is also available online
+at the Pages site address.
 
-## Strumenti
+## Tools
 
-- `tools/osm_import.py` — scarica da OpenStreetMap (Overpass) buche, tee e green di un campo e genera la bozza nel modello dati TCaddy (playing line dalla way `golf=hole`, centro green dal poligono, tee assegnati per lunghezza, landing area automatiche).
-- `tools/validate_course.py` — valida un file campo: errori strutturali separati dagli avvisi, scarti di distanza per tee. Uso: `python3 tools/validate_course.py courses/<campo>.json`
+- `tools/osm_import.py` — downloads holes,
+  tees and greens for a course
+  from OpenStreetMap (Overpass)
+  and generates a draft in the TCaddy data model
+  (playing line from the `golf=hole` way,
+  green centre from the polygon,
+  tees assigned by length,
+  automatic landing areas).
+- `tools/validate_course.py` — validates a course file:
+  structural errors kept separate from warnings,
+  distance differences per tee.
+  Usage: `python3 tools/validate_course.py courses/<course>.json`
 
-## Modello dati
+## Data model
 
-Un file JSON per campo in `courses/`: oggetto `course` (id, nome, città, fonte, versione) e `holes` con numero, par, stroke index, tee (coordinate e distanza ufficiale), centro green, `playing_line` e `landing_areas` (coordinate e raggio). Schema completo e regole di validazione in `docs/mappatura-campi-scalabile.md`.
+One JSON file per course in `courses/`:
+a `course` object
+(id, name, city, source, version)
+and `holes` with number, par, stroke index,
+tees (coordinates and official distance),
+green centre, `playing_line`
+and `landing_areas` (coordinates and radius).
+Full schema and validation rules
+are in `docs/mappatura-campi-scalabile.md`.
 
-## Fonti e licenze
+## Sources and licences
 
-- Codice (editor e strumenti): licenza MIT, vedi `LICENSE`.
-- Geometrie derivate da OpenStreetMap: © OpenStreetMap contributors, licenza ODbL. Ogni file campo dichiara la propria fonte nel campo `source`.
-- Fatti raccolti in proprio dai contributori (GPS in campo, numeri da scorecard): contribuiti con licenza CC0 secondo le regole in `CONTRIBUTING.md`.
+- Code (editor and tools): MIT licence, see `LICENSE`.
+- Geometries derived from OpenStreetMap:
+  © OpenStreetMap contributors, ODbL licence.
+  Each course file declares its own source
+  in the `source` field.
+- Facts collected by contributors themselves
+  (GPS on the course, numbers from a scorecard):
+  contributed under a CC0 licence,
+  under the rules in `CONTRIBUTING.md`.
 
-## Contribuire
+## Contributing
 
-Accettiamo campi solo nei paesi compatibili con le Regole del Golf su cui si basa TCaddy (R&A/USGA, WHS). *Courses are accepted only in countries compatible with the Rules of Golf TCaddy is built on (R&A/USGA Rules and the WHS handicap system).* Leggi `CONTRIBUTING.md`: dichiarazione di fonte obbligatoria, niente estratti di banche dati commerciali, revisione prima della pubblicazione. Le tutele su diritti e privacy sono in `docs/editor-campi-diritti-privacy.md`.
+Courses are accepted only in countries
+compatible with the Rules of Golf
+TCaddy is built on
+(R&A/USGA Rules and the WHS handicap system).
+Read `CONTRIBUTING.md`:
+mandatory source declaration,
+no commercial database extracts,
+review before publication.
+Rights and privacy safeguards are in
+`docs/editor-campi-diritti-privacy.md`.

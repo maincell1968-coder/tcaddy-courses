@@ -1,72 +1,72 @@
-# Editor campi TCaddy — Diritti, privacy e responsabilità
+# TCaddy course editor — Rights, privacy and liability
 
-Obiettivo: far contribuire i golfisti alla mappatura dei campi **senza esporre Stefano a contestazioni** da parte di circoli, federazioni o titolari di banche dati, e senza violare la privacy di nessuno. Questo documento è una guida operativa per progettare le tutele; prima del lancio pubblico del crowdsourcing va fatto rivedere da un legale.
+Goal: let golfers contribute to course mapping **without exposing Stefano to disputes** from clubs, federations or database owners, and without violating anyone's privacy. This document is an operational guide for designing the safeguards; before the public launch of crowdsourcing, it should be reviewed by a lawyer.
 
-## 1. Che cosa si rischia davvero
+## 1. What the real risks are
 
-### I fatti non sono opere protette, ma le banche dati sì
-Coordinate di tee e green, par, stroke index e lunghezze delle buche sono **fatti**: in sé non sono protetti dal diritto d'autore. In Europa esiste però il **diritto sui generis sulle banche dati** (Direttiva 96/9/CE, recepita in Italia dalla L. 633/1941): chi ha investito in modo rilevante per costituire una banca dati può vietare l'estrazione di parti sostanziali. Rischio concreto: copiare in blocco i dati da una banca dati commerciale (Garmin, Golfshot, 18Birdies) o da raccolte federali/club senza permesso.
+### Facts are not protected works, but databases are
+Coordinates of tees and greens, par, stroke index and hole lengths are **facts**: in themselves, they are not protected by copyright. In Europe, however, there is the **sui generis database right** (Directive 96/9/EC, implemented in Italy by Law 633/1941): anyone who has made a substantial investment in creating a database may prohibit the extraction of substantial parts of it. The concrete risk: copying data wholesale from a commercial database (Garmin, Golfshot, 18Birdies) or from federation/club collections without permission.
 
-### Le condizioni delle fonti contano
-- **Google Maps:** i contenuti sono soggetti ai termini Google; costruire una banca dati derivata tracciando su Google Maps e poi aprirla o usarla commercialmente è esposto a contestazioni. Per i dati aperti usare fonti libere: OpenStreetMap, immagini satellitari libere, punti GPS raccolti in campo.
-- **OpenStreetMap (ODbL):** riutilizzo libero con obbligo di attribuzione; se si crea una banca dati derivata e la si distribuisce, va offerta con la stessa licenza. I «prodotti» (l'app che mostra le distanze) sono ammessi con attribuzione.
-- **Scorecard dei circoli:** trascrivere i numeri (distanze, par, stroke index) è trascrizione di fatti, rischio basso; riprodurre grafiche, loghi o testi della scorecard è un'altra cosa. In questa prima fase: solo numeri, niente loghi né foto.
+### Source terms matter
+- **Google Maps:** content is subject to Google's terms; building a derived database by tracing on Google Maps and then opening it up or using it commercially is exposed to disputes. For open data, use free sources: OpenStreetMap, free satellite imagery, GPS points collected on the course.
+- **OpenStreetMap (ODbL):** free reuse with an attribution obligation; if a derived database is created and distributed, it must be offered under the same licence. "Products" (the app that shows distances) are allowed with attribution.
+- **Club scorecards:** transcribing the numbers (distances, par, stroke index) is transcribing facts, a low risk; reproducing scorecard graphics, logos or text is another matter. In this first phase: numbers only, no logos or photos.
 
-### La privacy riguarda le persone, non i campi
-Le coordinate di un campo non sono dati personali. Lo sono invece:
-- **le tracce GPS dei giocatori** (posizioni e orari dei colpi): dati personali, richiedono consenso, minimizzazione e conservazione limitata; le statistiche aggregate (es. landing area reali) vanno anonimizzate;
-- **l'identità dei contributori:** nome pubblicato solo con consenso; di default pseudonimo.
+### Privacy concerns people, not courses
+The coordinates of a course are not personal data. The following are:
+- **players' GPS tracks** (shot positions and times): personal data, requiring consent, minimisation and limited retention; aggregate statistics (e.g. real landing areas) must be anonymised;
+- **contributors' identity:** name published only with consent; pseudonym by default.
 
-### La responsabilità di chi ospita i contributi
-In UE (Digital Services Act e regime italiano) chi ospita contenuti di terzi non risponde automaticamente di ciò che gli utenti caricano, **se** non ne ha conoscenza effettiva e, avvisato, rimuove tempestivamente. Le tutele pratiche sono quindi procedurali: termini chiari, revisione, canale di segnalazione, rimozione rapida, traccia di chi ha caricato cosa.
+### Liability of whoever hosts contributions
+In the EU (Digital Services Act and the Italian regime), whoever hosts third-party content is not automatically liable for what users upload, **if** they have no actual knowledge of it and, once notified, remove it promptly. The practical safeguards are therefore procedural: clear terms, review, a reporting channel, rapid removal, and a record of who uploaded what.
 
-## 2. Le tutele da costruire nell'editor (prima dell'apertura al pubblico)
+## 2. Safeguards to build into the editor (before opening to the public)
 
-### A. Termini di contribuzione (da accettare al primo invio)
-Clausole essenziali, in linguaggio semplice:
-1. «Contribuisco solo dati che ho raccolto io (GPS in campo), dati OpenStreetMap, o numeri trascritti da scorecard pubbliche. Non carico estratti di banche dati commerciali né contenuti copiati da Google Maps o da altri servizi.»
-2. «Dichiaro la fonte di ogni campo che invio.»
-3. «Concedo a TCaddy una licenza gratuita e perpetua sui fatti contribuiti, con facoltà di pubblicarli con licenza aperta (CC0 per i fatti raccolti in proprio; ODbL per i derivati OSM).»
-4. «TCaddy può modificare, correggere o rimuovere i miei contributi; resto responsabile di ciò che dichiaro.»
+### A. Contribution terms (to be accepted on first submission)
+Essential clauses, in plain language:
+1. "I contribute only data I collected myself (GPS on the course), OpenStreetMap data, or numbers transcribed from public scorecards. I do not upload extracts from commercial databases or content copied from Google Maps or other services."
+2. "I declare the source of every course I submit."
+3. "I grant TCaddy a free, perpetual licence over the facts contributed, with the right to publish them under an open licence (CC0 for facts collected first-hand; ODbL for OSM derivatives)."
+4. "TCaddy may modify, correct or remove my contributions; I remain responsible for what I declare."
 
-### B. Dichiarazione di fonte obbligatoria
-Ogni invio richiede la fonte per buca o per campo: *GPS personale / OpenStreetMap / scorecard ufficiale del circolo / scorecard pubblica*. Senza fonte, l'invio non parte. La fonte resta registrata e visibile nella scheda del campo.
+### B. Mandatory source declaration
+Every submission requires the source, per hole or per course: *personal GPS / OpenStreetMap / official club scorecard / public scorecard*. Without a source, the submission does not go through. The source stays recorded and visible on the course page.
 
-### C. Revisione prima della pubblicazione
-- I contributi di un nuovo mappatore restano **bozza non pubblica** finché non sono validati: da un revisore TCaddy, da un secondo giocatore indipendente, o dal circolo.
-- Le **distanze ufficiali** si pubblicano come «ufficiali» solo con fonte circolo/FIG o due conferme indipendenti coerenti; altrimenti si mostrano come «misurate» con l'indicazione della fonte.
-- Validazione automatica già presente nell'editor (coerenza geometria/distanze) come primo filtro.
+### C. Review before publication
+- Contributions from a new mapper remain an **unpublished draft** until validated: by a TCaddy reviewer, by a second independent player, or by the club.
+- **Official distances** are published as "official" only with a club/Italian Golf Federation (FIG) source or two consistent independent confirmations; otherwise they are shown as "measured", with the source indicated.
+- The automatic validation already present in the editor (geometry/distance consistency) as a first filter.
 
-### D. Canale per circoli e titolari di diritti
-- Pagina pubblica «Sei un circolo?»: rivendica il tuo campo, correggi i dati, richiedi la rimozione o la rettifica, ottieni il badge «dati validati dal circolo».
-- Procedura di segnalazione (notice-and-takedown): contatto dedicato, rimozione o oscuramento entro pochi giorni lavorativi da una segnalazione fondata, registro delle segnalazioni.
-- Politica per i contributori recidivi: sospensione dopo violazioni ripetute.
+### D. Channel for clubs and rights holders
+- Public page "Are you a club?": claim your course, correct the data, request removal or rectification, get the "data validated by the club" badge.
+- Reporting procedure (notice-and-takedown): dedicated contact, removal or obscuring within a few working days of a well-founded report, a register of reports.
+- Policy for repeat-offender contributors: suspension after repeated violations.
 
-### E. Traccia e versionamento
-Ogni modifica registra autore, data, fonte e valori precedenti; ogni campo è ripristinabile a una versione precedente. Se un dato viene contestato, si sa esattamente da dove viene e si può rimuovere solo quello.
+### E. Traceability and versioning
+Every change records author, date, source and previous values; every course can be restored to a previous version. If a piece of data is disputed, exactly where it came from is known, and only that piece can be removed.
 
-### F. Privacy dei giocatori e dei contributori
-- Tracce GPS dei colpi: consenso esplicito nel bot, conservazione limitata, uso aggregato anonimo per migliorare i campi (landing area reali) solo con dati aggregati di più giocatori.
-- Nomi dei mappatori: pseudonimo di default; nome vero solo su scelta esplicita.
-- Aggiornare informativa privacy e termini di TCaddy con le sezioni su contributi e dati di localizzazione prima dell'apertura.
+### F. Privacy of players and contributors
+- GPS shot tracks: explicit consent in the bot, limited retention, anonymous aggregate use to improve courses (real landing areas) only with aggregated data from multiple players.
+- Mappers' names: pseudonym by default; real name only by explicit choice.
+- Update TCaddy's privacy notice and terms with the sections on contributions and location data before opening.
 
-### G. Divieti semplici per la prima fase
-Niente foto caricate dagli utenti, niente loghi dei circoli, niente importazioni in blocco da servizi commerciali. I nomi dei campi si usano in modo descrittivo («Conero Golf Club») senza marchi grafici.
+### G. Simple prohibitions for the first phase
+No user-uploaded photos, no club logos, no bulk imports from commercial services. Course names are used descriptively ("Conero Golf Club") without graphic trademarks.
 
-## 3. Gerarchia delle fonti (dalla più pulita)
+## 3. Source hierarchy (from the cleanest)
 
-1. **GPS raccolto in campo** dal contributore: fonte inattaccabile.
-2. **OpenStreetMap:** libero, con attribuzione e obblighi ODbL sui derivati.
-3. **Scorecard ufficiale fornita dal circolo** (o conferma del circolo): ideale per le distanze ufficiali, trasforma il rischio in partnership.
-4. **Numeri trascritti da scorecard pubbliche:** fatti, rischio basso, con fonte dichiarata.
-5. **Da evitare:** tracciamenti su Google Maps destinati a banca dati aperta; estrazioni da banche dati commerciali; dati FIG in blocco senza accordo.
+1. **GPS collected on the course** by the contributor: an unassailable source.
+2. **OpenStreetMap:** free, with attribution and ODbL obligations on derivatives.
+3. **Official scorecard provided by the club** (or club confirmation): ideal for official distances, turns risk into partnership.
+4. **Numbers transcribed from public scorecards:** facts, low risk, with declared source.
+5. **To avoid:** tracing on Google Maps intended for an open database; extractions from commercial databases; bulk Italian Golf Federation (FIG) data without an agreement.
 
-## 4. Ordine di lavoro consigliato
+## 4. Recommended order of work
 
-1. Editor in uso privato (Stefano e pochi fidati): nessun rischio pubblico, si affina lo strumento.
-2. Termini di contribuzione + dichiarazione di fonte + revisione pre-pubblicazione implementati nell'editor.
-3. Revisione legale dei termini e dell'informativa (una tantum, prima dell'apertura).
-4. Apertura graduale: prima i circoli «amici» come validatori ufficiali, poi la comunità.
-5. Repository aperto dei campi solo con dati di fonte libera (GPS/OSM), separato dai dati interni TCaddy.
+1. Editor in private use (Stefano and a few trusted people): no public risk, the tool is refined.
+2. Contribution terms + source declaration + pre-publication review implemented in the editor.
+3. Legal review of the terms and the privacy notice (one-off, before opening).
+4. Gradual opening: first "friendly" clubs as official validators, then the community.
+5. Open course repository only with data from free sources (GPS/OSM), separate from TCaddy's internal data.
 
-Con queste tutele, il rischio residuo è quello ordinario di qualsiasi piattaforma con contributi degli utenti: gestibile con rimozione tempestiva e traccia completa, senza che Stefano «ci vada di mezzo» per dati caricati da altri in violazione delle regole dichiarate.
+With these safeguards, the residual risk is the ordinary one of any platform with user contributions: manageable with prompt removal and a complete record, without Stefano being "caught in the middle" for data uploaded by others in violation of the declared rules.

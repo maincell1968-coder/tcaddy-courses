@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""TCaddy — Import OpenStreetMap di un campo da golf.
+"""TCaddy — OpenStreetMap import of a golf course.
 
-Scarica da Overpass gli elementi golf (hole/tee/green) intorno a un punto e
-genera la bozza del campo nel modello dati TCaddy (vedi
+Downloads golf features (hole/tee/green) around a point from Overpass and
+generates the course draft in the TCaddy data model (see
 ../mappatura-campi-scalabile.md §2):
 
-- playing line = geometria della way OSM `golf=hole` (in OSM è già la linea
-  centrale tee -> green);
-- centro green = centroide del poligono `golf=green` più vicino alla fine
-  della linea (o fine linea se manca);
-- tee bianchi/gialli/rossi = elementi `golf=tee` vicini all'inizio della
-  linea, assegnati per distanza dal green (bianco = più lontano);
-- landing area generate a distanze standard lungo la linea (par 4: una a
-  ~220 m; par 5: due, a ~220 m e a ~110 m dal green);
-- distanze ufficiali e stroke index restano da completare da scorecard
-  (lo stroke index viene preso dal tag `handicap` di OSM se presente).
+- playing line = geometry of the OSM `golf=hole` way (in OSM it is already
+  the tee -> green center line);
+- green center = centroid of the `golf=green` polygon nearest the end of
+  the line (or the line end if missing);
+- white/yellow/red tees = `golf=tee` features near the start of the line,
+  assigned by distance from the green (white = farthest);
+- landing areas generated at standard distances along the line (par 4: one
+  at ~220 m; par 5: two, at ~220 m and ~110 m from the green);
+- official distances and stroke index still to be completed from the
+  scorecard (stroke index is taken from the OSM `handicap` tag if present).
 
-Uso:
+Usage:
     python3 osm_import.py --name "Marco Simone" --lat 41.95773 --lon 12.63291 \
         --radius 3000 --out marco-simone-draft.json
 
-I dati OSM sono © OpenStreetMap contributors, licenza ODbL (attribuzione
-richiesta). Questo script produce una BOZZA da validare nell'editor.
+OSM data is © OpenStreetMap contributors, ODbL license (attribution
+required). This script produces a DRAFT to be validated in the editor.
 """
 
 import argparse
@@ -57,7 +57,7 @@ def line_length_m(line):
 
 
 def point_along_line(line, target_m):
-    """Punto a `target_m` metri dall'inizio della linea (interpolato)."""
+    """Point `target_m` meters from the start of the line (interpolated)."""
     acc = 0.0
     for i in range(len(line) - 1):
         seg = haversine_m(line[i][1], line[i][0], line[i + 1][1], line[i + 1][0])
@@ -71,10 +71,10 @@ def point_along_line(line, target_m):
 
 
 def project_on_line(line, lat, lon, max_frac=1.0):
-    """Proiezione di un punto sulla linea: (indice segmento, punto proiettato,
-    distanza dal punto alla linea in metri). Approssimazione piana locale.
-    `max_frac` limita la ricerca ai primi segmenti (per i tee: la partenza
-    della buca, non un tratto successivo della linea)."""
+    """Projection of a point onto the line: (segment index, projected point,
+    distance from the point to the line in meters). Local planar approximation.
+    `max_frac` limits the search to the first segments (for tees: the start
+    of the hole, not a later stretch of the line)."""
     total = line_length_m(line)
     acc = 0.0
     best = None
@@ -85,7 +85,7 @@ def project_on_line(line, lat, lon, max_frac=1.0):
         acc += seg
         ax, ay = line[i][0], line[i][1]
         bx, by = line[i + 1][0], line[i + 1][1]
-        # coordinate locali in metri rispetto ad A
+        # local coordinates in meters relative to A
         kx = 111320.0 * math.cos(math.radians(ay))
         ky = 111320.0
         bxm, bym = (bx - ax) * kx, (by - ay) * ky
@@ -100,9 +100,9 @@ def project_on_line(line, lat, lon, max_frac=1.0):
 
 
 def anchor_line_at_tee(line, tee, green_center):
-    """Rianchora la playing line al tee giallo (convenzione del modello §2):
-    la linea OSM parte spesso dai tee più arretrati; qui la si taglia alla
-    proiezione del tee giallo e la si chiude sul centro green."""
+    """Re-anchor the playing line at the yellow tee (model convention §2):
+    the OSM line often starts at the back tees; here it is cut at the
+    projection of the yellow tee and closed on the green center."""
     i, proj, d = project_on_line(line, tee["lat"], tee["lon"], max_frac=0.3)
     rest = line[i + 1:]
     new_line = [[tee["lon"], tee["lat"]]]
@@ -148,12 +148,12 @@ out geom;
 
 
 def split_hole_groups(osm):
-    """Raggruppa le way golf=hole per percorso.
+    """Group golf=hole ways by course layout.
 
-    Molte strutture hanno più percorsi (es. Marco Simone: Championship 18 +
-    Resort 9): i numeri di buca si ripetono. Se i tag `name` distinguono i
-    percorsi ("Ryder Cup 8", "Resort 2"), il prefisso senza numero finale è
-    la chiave del gruppo; altrimenti un unico gruppo.
+    Many facilities have multiple layouts (e.g. Marco Simone: Championship 18 +
+    Resort 9): hole numbers repeat. If the `name` tags distinguish the
+    layouts ("Ryder Cup 8", "Resort 2"), the prefix without the final number
+    is the group key; otherwise a single group.
     """
     groups = {}
     for el in osm.get("elements", []):
@@ -161,8 +161,8 @@ def split_hole_groups(osm):
             name = el["tags"].get("name", "").strip()
             prefix = name.rsplit(" ", 1)[0] if name and name.rsplit(" ", 1)[-1].isdigit() else ""
             groups.setdefault(prefix, []).append(el)
-    # Se un gruppo ha numeri duplicati, il prefisso non basta: si tiene un
-    # unico gruppo e il validatore segnalerà i duplicati da risolvere a mano.
+    # If a group has duplicate numbers, the prefix is not enough: a single
+    # group is kept and the validator will flag the duplicates to fix by hand.
     return groups
 
 
@@ -195,20 +195,20 @@ def build_course(osm, name, course_id, city, hole_elements=None):
         start = (line[0][1], line[0][0])
         end = (line[-1][1], line[-1][0])
 
-        # Centro green: green OSM più vicino alla fine della linea.
-        green_center, green_src = None, "fine playing line"
+        # Green center: OSM green nearest the end of the line.
+        green_center, green_src = None, "playing line end"
         if greens:
             g = min(greens, key=lambda g: haversine_m(end[0], end[1], g[0], g[1]))
             if haversine_m(end[0], end[1], g[0], g[1]) <= 80:
                 green_center = {"lat": round(g[0], 6), "lon": round(g[1], 6)}
-                green_src = "poligono OSM golf=green"
+                green_src = "OSM golf=green polygon"
         if green_center is None:
             green_center = {"lat": end[0], "lon": end[1]}
 
-        # Tee: elementi nella zona di partenza (vicini all'inizio linea e con
-        # proiezione sul primo tratto), assegnati per distanza dal green.
-        # I poligoni OSM non portano il colore: l'assegnazione bianco/giallo/
-        # rosso è provvisoria e va confermata a vista nell'editor.
+        # Tees: features in the tee area (near the line start, projecting
+        # onto the first stretch), assigned by distance from the green.
+        # OSM polygons carry no color: the white/yellow/red assignment is
+        # provisional and must be confirmed visually in the editor.
         near = []
         for t in tees:
             if haversine_m(start[0], start[1], t[0], t[1]) > 90:
@@ -216,7 +216,7 @@ def build_course(osm, name, course_id, city, hole_elements=None):
             _, _, d_proj = project_on_line(line, t[0], t[1], max_frac=0.3)
             if d_proj <= 30:
                 near.append(t)
-        # Ordina per lunghezza del percorso dal tee (non in linea d'aria).
+        # Sort by path length from the tee (not as the crow flies).
         def _path(t):
             i, proj, d = project_on_line(line, t[0], t[1], max_frac=0.3)
             return d + haversine_m(proj[1], proj[0], line[i + 1][1], line[i + 1][0]) \
@@ -225,8 +225,9 @@ def build_course(osm, name, course_id, city, hole_elements=None):
         colors = ["white", "yellow", "red"]
         hole_tees = {}
         if near:
-            # Con 4+ tee box, il più arretrato è di norma il nero/campionato,
-            # fuori dal modello TCaddy (bianche/gialle/rosse): si scarta.
+            # With 4+ tee boxes, the backmost is normally the black/
+            # championship tee, outside the TCaddy model (white/yellow/red):
+            # it is dropped.
             picked = near[1:4] if len(near) >= 4 else near[:3]
             labels = colors if len(picked) == 3 else (["yellow"] if len(picked) == 1 else ["white", "red"])
             for label, t in zip(labels, picked):
@@ -252,13 +253,13 @@ def build_course(osm, name, course_id, city, hole_elements=None):
         except ValueError:
             si = None
 
-        # Ancoraggio al tee giallo: la linea OSM parte spesso dai tee
-        # arretrati (neri); il modello TCaddy la definisce dal giallo.
+        # Anchor at the yellow tee: the OSM line often starts at the back
+        # (black) tees; the TCaddy model defines it from the yellow.
         line = anchor_line_at_tee(line, hole_tees["yellow"], green_center)
         length = line_length_m(line)
-        if par is None:  # stima prudente dalla lunghezza, da confermare
+        if par is None:  # cautious estimate from length, to be confirmed
             par = 3 if length < 230 else (4 if length < 430 else 5)
-            notes.append(f"buca {number}: par stimato dalla lunghezza ({length:.0f} m)")
+            notes.append(f"hole {number}: par estimated from length ({length:.0f} m)")
 
         holes.append(
             {
@@ -291,9 +292,9 @@ def build_course(osm, name, course_id, city, hole_elements=None):
         "holes": holes,
         "_import_notes": notes
         + [
-            "Distanze ufficiali da inserire da scorecard (official_distance_m).",
-            "Stroke index da confermare da scorecard se assente o incoerente.",
-            "Tee bianchi/gialli/rossi da verificare a vista nell'editor.",
+            "Official distances to be entered from the scorecard (official_distance_m).",
+            "Stroke index to be confirmed from the scorecard if missing or inconsistent.",
+            "White/yellow/red tees to be checked visually in the editor.",
         ],
     }
 
@@ -312,9 +313,9 @@ def main():
     osm = fetch_osm(args.lat, args.lon, args.radius)
     groups = split_hole_groups(osm)
     if len(groups) > 1:
-        print(f"Struttura multi-percorso: {len(groups)} percorsi rilevati dai nomi OSM")
+        print(f"Multi-layout facility: {len(groups)} layouts detected from OSM names")
         for prefix, els in sorted(groups.items()):
-            slug = prefix.lower().replace(" ", "-") or "percorso"
+            slug = prefix.lower().replace(" ", "-") or "course"
             course = build_course(
                 osm, f"{args.name} — {prefix}".strip(" —"), f"{args.id}-{slug}",
                 args.city, hole_elements=els,
@@ -322,7 +323,7 @@ def main():
             out = args.out.replace(".json", f"-{slug}.json")
             with open(out, "w", encoding="utf-8") as f:
                 json.dump(course, f, ensure_ascii=False, indent=2)
-            print(f"  {prefix or '(senza nome)'}: {len(course['holes'])} buche -> {out}")
+            print(f"  {prefix or '(unnamed)'}: {len(course['holes'])} holes -> {out}")
         return 0
 
     course = build_course(osm, args.name, args.id, args.city)
@@ -330,7 +331,7 @@ def main():
         json.dump(course, f, ensure_ascii=False, indent=2)
 
     holes = course["holes"]
-    print(f"{args.name}: {len(holes)} buche importate da OSM -> {args.out}")
+    print(f"{args.name}: {len(holes)} holes imported from OSM -> {args.out}")
     for h in holes:
         missing = []
         if h["stroke_index"] is None:
@@ -338,12 +339,12 @@ def main():
         if len(h["tees"]) < 3:
             missing.append(f"tee ({len(h['tees'])}/3)")
         print(
-            f"  buca {h['number']:>2}  par {h['par']}  linea {h['playing_line_length_m']:>3} m"
+            f"  hole {h['number']:>2}  par {h['par']}  line {h['playing_line_length_m']:>3} m"
             f"  landing {len(h['landing_areas'])}  green: {h['_green_source']}"
-            + (f"  | manca: {', '.join(missing)}" if missing else "")
+            + (f"  | missing: {', '.join(missing)}" if missing else "")
         )
     if not holes:
-        print("Nessuna buca OSM trovata: serve l'editor manuale.", file=sys.stderr)
+        print("No OSM holes found: the manual editor is needed.", file=sys.stderr)
         return 1
     return 0
 

@@ -1,26 +1,26 @@
-# TCaddy — Mappatura dei campi: da lavoro manuale a sistema scalabile
+# TCaddy — Course mapping: from manual work to a scalable system
 
-## 1. Come funziona oggi (il metodo di Stefano)
+## 1. How it works today (Stefano's method)
 
-Per ogni campo, a mano su Google Maps:
+For each course, by hand on Google Maps:
 
-1. Segnare le partenze **bianche, gialle e rosse** di ogni buca.
-2. Costruire il database delle **distanze ufficiali** di ogni buca (da scorecard).
-3. Selezionare il **centro del green** di ogni buca.
-4. Tracciare la **playing line** dal tee al centro del green:
-   - par 3: linea diretta tee → green;
-   - par 4: la linea passa per una **landing area**;
-   - par 5: la linea passa per **due landing area**.
+1. Mark the **white, yellow and red** tees of every hole.
+2. Build the database of **official distances** for every hole (from the scorecard).
+3. Select the **centre of the green** for every hole.
+4. Trace the **playing line** from the tee to the centre of the green:
+   - par 3: direct line tee → green;
+   - par 4: the line passes through one **landing area**;
+   - par 5: the line passes through **two landing areas**.
 
-Il metodo è solido e produce dati di qualità da caddy vero. Il problema è il costo: ore di lavoro per campo, per centinaia di campi. Così non scala, e un golfista che non trova il suo campo non si iscrive.
+The method is sound and produces quality data worthy of a real caddy. The problem is cost: hours of work per course, for hundreds of courses. That does not scale, and a golfer who cannot find their course does not sign up.
 
-**La tesi di questo documento: il rimedio esiste, ed è lo stesso principio della sacca che si calibra giocando.** Non si mappa tutto prima: si genera una prima versione automatica, la si valida in pochi minuti, e i dati si raffinano con l'uso. Il lavoro umano passa da «creare» a «controllare», e la comunità dei golfisti diventa la forza lavoro.
+**The thesis of this document: the remedy exists, and it is the same principle as the bag that calibrates itself as you play.** You do not map everything first: you generate an automatic first version, validate it in a few minutes, and the data is refined through use. Human work shifts from "creating" to "checking", and the community of golfers becomes the workforce.
 
 ---
 
-## 2. Il modello dati (da formalizzare subito)
+## 2. The data model (to formalise straight away)
 
-Ogni campo è un file GeoJSON con questa struttura. È il formato da usare nel database TCaddy, nell'editor di mappatura e nel repository aperto.
+Each course is a GeoJSON file with this structure. It is the format to use in the TCaddy database, in the mapping editor and in the open repository.
 
 ```json
 {
@@ -55,112 +55,112 @@ Ogni campo è un file GeoJSON con questa struttura. È il formato da usare nel d
 }
 ```
 
-Regole di validazione automatica (da eseguire a ogni contributo):
-- 9 o 18 buche, numeri 1..N senza duplicati;
-- par tra 3 e 6, stroke index una permutazione di 1..N;
-- distanze ufficiali coerenti con la lunghezza della playing line (scarto massimo ~8%: la playing line approssima la misura ufficiale, non la sostituisce);
-- landing area: 0 per i par 3, 1 per i par 4, 2 per i par 5, posizionate lungo la playing line;
-- coordinate entro un raggio ragionevole dal centro del campo.
+Automatic validation rules (to run on every contribution):
+- 9 or 18 holes, numbers 1..N with no duplicates;
+- par between 3 and 6, stroke index a permutation of 1..N;
+- official distances consistent with the length of the playing line (maximum deviation ~8%: the playing line approximates the official measurement, it does not replace it);
+- landing areas: 0 for par 3s, 1 for par 4s, 2 for par 5s, positioned along the playing line;
+- coordinates within a reasonable radius of the centre of the course.
 
 ---
 
-## 3. Rimedio 1 — Importare ciò che esiste già: OpenStreetMap
+## 3. Remedy 1 — Import what already exists: OpenStreetMap
 
-OpenStreetMap contiene già, per molti campi nel mondo, geometrie di golf tracciate dai volontari: `golf=tee`, `golf=green`, `golf=fairway`, `golf=hole` (con par, ref e handicap della buca), `golf=bunker`, `golf=water_hazard`. Tramite l'API Overpass si scaricano in blocco per un'area.
+OpenStreetMap already contains, for many courses around the world, golf geometries traced by volunteers: `golf=tee`, `golf=green`, `golf=fairway`, `golf=hole` (with the hole's par, ref and handicap), `golf=bunker`, `golf=water_hazard`. Through the Overpass API, they can be downloaded in bulk for an area.
 
-Cosa si ottiene gratis:
-- posizioni di tee e green (il centro del green si calcola come centroide del poligono);
-- poligoni dei fairway, da cui derivare la playing line (vedi §4);
-- spesso par e stroke index per buca.
+What you get for free:
+- tee and green positions (the centre of the green is calculated as the centroid of the polygon);
+- fairway polygons, from which to derive the playing line (see §4);
+- often par and stroke index per hole.
 
-Cosa resta da fare: collegare tee/green/fairway alla buca giusta (il `golf=hole` aiuta), aggiungere le distanze ufficiali da scorecard, validare a vista. Da ore a decine di minuti.
+What remains to do: link tee/green/fairway to the right hole (`golf=hole` helps), add the official distances from the scorecard, validate visually. From hours to tens of minutes.
 
-**Copertura verificata il 9 dicembre 2026** (interrogazione Overpass su quattro campi noti, raggio 3 km):
+**Coverage verified on 9 December 2026** (Overpass query on four known courses, 3 km radius):
 
-| Campo | Elementi golf in OSM | Cosa manca |
+| Course | Golf elements in OSM | What is missing |
 |---|---|---|
-| Marco Simone (Ryder Cup 2023) | 327: 102 tee, 29 green, 21 fairway, 27 buche con numero e par, 77 bunker | stroke index, distanze ufficiali, playing line |
-| Argentario | 98: sentieri e bunker | tee, green, buche |
-| Poggio dei Medici | 2 | quasi tutto |
-| Conero | 1: solo il perimetro del campo | tutto il resto |
+| Marco Simone (Ryder Cup 2023) | 327: 102 tees, 29 greens, 21 fairways, 27 holes with number and par, 77 bunkers | stroke index, official distances, playing line |
+| Argentario | 98: paths and bunkers | tees, greens, holes |
+| Poggio dei Medici | 2 | almost everything |
+| Conero | 1: only the course perimeter | everything else |
 
-Conclusione onesta: in Italia la copertura OSM è **molto disomogenea** — eccellente sui campi famosi, assente su molti altri, Conero compreso. L'import OSM è quindi un acceleratore prezioso per i campi più noti (che coincidono con la strategia «prima i 30-50 campi più giocati», §7), ma non risolve da solo il problema: per gli altri campi servono l'editor e la mappatura in campo (§5, §6). Resta un'opportunità: i dati raccolti per TCaddy possono essere restituiti a OSM, così ogni campo mappato una volta serve a tutti e attira altri mappatori.
+Honest conclusion: in Italy, OSM coverage is **very uneven** — excellent on famous courses, absent on many others, Conero included. OSM import is therefore a valuable accelerator for the best-known courses (which coincide with the "first the 30-50 most-played courses" strategy, §7), but it does not solve the problem on its own: for the other courses, the editor and on-course mapping are needed (§5, §6). One opportunity remains: the data collected for TCaddy can be given back to OSM, so every course mapped once serves everyone and attracts other mappers.
 
-Nota sulle licenze: i dati OSM sono aperti (ODbL) e riutilizzabili con attribuzione. Le coordinate tracciate a mano su Google Maps, invece, derivano da materiale Google: per un database che si vuole aprire su GitHub è più pulito basarsi su OSM, su immagini satellitari libere (es. Esri World Imagery) o su punti GPS raccolti in campo. Da tenere presente prima di pubblicare il repository.
-
----
-
-## 4. Rimedio 2 — Generare playing line e landing area in automatico
-
-La parte «da caddy» del lavoro di Stefano si può automatizzare quasi tutta:
-
-- **Par 3:** linea diretta dal tee (giallo come riferimento) al centro del green. Automatica al 100%.
-- **Par 4 e 5 con fairway OSM:** la playing line è la **linea centrale del fairway** (scheletro del poligono, semplificato), raccordata tra tee e green. Le landing area si posizionano sulla linea a distanze standard dal tee: prima landing area a circa 210-230 m (zona di arrivo di un drive medio), seconda sui par 5 a circa 190-210 m oltre la prima o a 100-120 m dal green, secondo la lunghezza della buca.
-- **Par 4 e 5 senza fairway OSM:** linea tee → green con un punto intermedio proposto in base alla forma del campo da satellite; l'umano sposta il punto sul dogleg con un clic. Un clic per buca, non un tracciamento completo.
-
-Il validatore umano vede la proposta già disegnata sulla mappa satellitare e fa tre cose: sposta i punti fuori posto, conferma le distanze ufficiali, approva. Obiettivo: **15-30 minuti a campo** invece di ore.
-
-Le distanze ufficiali si raccolgono dalle scorecard dei circoli (PDF sui siti dei club, dati FIG su course rating e lunghezze). L'estrazione semi-automatica da PDF/foto della scorecard con conferma umana è un'aggiunta successiva; all'inizio bastano 18 numeri trascritti, che un contributore locale fa in 3 minuti.
+Note on licences: OSM data is open (ODbL) and reusable with attribution. Coordinates traced by hand on Google Maps, by contrast, derive from Google material: for a database intended to be opened on GitHub, it is cleaner to rely on OSM, on free satellite imagery (e.g. Esri World Imagery) or on GPS points collected on the course. To keep in mind before publishing the repository.
 
 ---
 
-## 5. Rimedio 3 — L'editor di mappatura: il prerequisito del crowdsourcing
+## 4. Remedy 2 — Generate playing lines and landing areas automatically
 
-Su GitHub, da solo, un repository di file GeoJSON non basta: quasi nessun golfista sa cos'è un GeoJSON. Serve un **editor web semplice** che faccia il lavoro sporco:
+The "caddy" part of Stefano's work can be automated almost entirely:
 
-1. Cerca il campo (nome o mappa) → si apre la vista satellitare centrata sul campo.
-2. Se OSM ha dati, tee/green/fairway sono già pre-caricati e la playing line è già proposta.
-3. Il contributore, buca per buca: trascina i tee (bianchi/gialli/rossi) al posto giusto, conferma il centro del green, sistema la landing area, inserisce par, stroke index e distanze ufficiali dalla scorecard.
-4. Pulsante «Invia»: l'editor genera il file GeoJSON e apre la pull request sul repository (o invia a una coda di revisione TCaddy, per chi non ha un account GitHub).
-5. Validazione automatica immediata (§2) + revisione umana leggera per i primi contributi di ogni autore.
+- **Par 3:** direct line from the tee (yellow as reference) to the centre of the green. 100% automatic.
+- **Par 4 and 5 with OSM fairway:** the playing line is the **centre line of the fairway** (skeleton of the polygon, simplified), joined between tee and green. Landing areas are positioned on the line at standard distances from the tee: first landing area at about 210-230 m (the arrival zone of an average drive), second on par 5s at about 190-210 m beyond the first or 100-120 m from the green, depending on the length of the hole.
+- **Par 4 and 5 without OSM fairway:** tee → green line with an intermediate point proposed based on the shape of the course from satellite; the human moves the point onto the dogleg with one click. One click per hole, not a full tracing.
 
-Tempo per un golfista che conosce il suo campo: circa 20 minuti, una volta sola. È lo stesso modello che ha costruito OpenStreetMap: strumento semplice, compito piccolo, beneficio immediato (il suo campo entra in TCaddy).
+The human validator sees the proposal already drawn on the satellite map and does three things: moves misplaced points, confirms the official distances, approves. Goal: **15-30 minutes per course** instead of hours.
 
-**Incentivi che funzionano:**
-- il campo mappato porta il nome del contributore («Mappato da Marco R., socio del circolo»);
-- account PRO gratuito a chi mappa e valida un campo;
-- classifica dei mappatori e badge nel bot («Sei il primo a mappare questo campo»);
-- i circoli stessi: un campo presente e preciso in TCaddy è un servizio ai soci; segreterie e maestri sono i validatori naturali.
-
-**Chi contribuirebbe davvero?** Non «il mondo open source» in astratto: i soci dei circoli (conoscono ogni buca), i maestri (il report PDF del Metodo del Maestro è il loro canale), e i golfisti-tech che già mappano su OSM. La richiesta va fatta a loro, con l'editor pronto e un campo alla volta («manca il tuo campo? 20 minuti e ci sei»).
+Official distances are collected from club scorecards (PDFs on club websites, Italian Golf Federation (FIG) data on course rating and lengths). Semi-automatic extraction from a scorecard PDF/photo with human confirmation is a later addition; at the start, 18 transcribed numbers are enough, which a local contributor does in 3 minutes.
 
 ---
 
-## 6. Rimedio 4 — Il campo si affina giocando (il principio della sacca, applicato ai campi)
+## 5. Remedy 3 — The mapping editor: the prerequisite for crowdsourcing
 
-Come le distanze dei bastoni si calibrano dai colpi GPS, così i dati del campo si raffinano dall'uso:
+On GitHub, on its own, a repository of GeoJSON files is not enough: almost no golfer knows what a GeoJSON is. What is needed is a **simple web editor** that does the dirty work:
 
-- **Landing area reali:** i punti di arrivo dei drive dei giocatori si accumulano in nuvole di punti. La landing area «vera» di una buca è dove le palle arrivano davvero: il bot può proporre di spostare la landing area teorica sul centro della nuvola reale.
-- **Mappatura in campo dal bot:** su un campo non mappato, il primo giocatore può marcare tee e green con un tocco GPS mentre gioca («Sono sul tee della 1» / «Sono al centro del green»). Tre giocatori che marcano gli stessi punti li confermano per consenso. Il campo nasce dall'uso, senza editor.
-- **Correzioni proposte dai giocatori:** «Il tee giallo della 7 è spostato» → segnalazione con posizione GPS → revisione in un tocco.
+1. Search for the course (name or map) → the satellite view centred on the course opens.
+2. If OSM has data, tees/greens/fairways are already preloaded and the playing line is already proposed.
+3. The contributor, hole by hole: drags the tees (white/yellow/red) into the right place, confirms the centre of the green, fixes the landing area, enters par, stroke index and official distances from the scorecard.
+4. "Submit" button: the editor generates the GeoJSON file and opens the pull request on the repository (or sends it to a TCaddy review queue, for those without a GitHub account).
+5. Immediate automatic validation (§2) + light human review for each author's first contributions.
 
-Risultato: la qualità dei dati cresce con gli utenti invece di richiedere lavoro proporzionale ai campi. È il vantaggio strutturale che i database statici dei concorrenti non hanno.
+Time for a golfer who knows their course: about 20 minutes, once only. It is the same model that built OpenStreetMap: a simple tool, a small task, an immediate benefit (their course enters TCaddy).
 
----
+**Incentives that work:**
+- the mapped course carries the contributor's name ("Mapped by Marco R., club member");
+- free PRO account for whoever maps and validates a course;
+- mapper leaderboard and badges in the bot ("You are the first to map this course");
+- the clubs themselves: a course present and accurate in TCaddy is a service to members; club offices and pros are the natural validators.
 
-## 7. Strategia di copertura: non serve mappare tutto
-
-In Italia i campi affiliati FIG sono alcune centinaia, ma i golfisti si concentrano: i primi 30-50 campi per soci e presenze coprono la grande maggioranza dei giri giocati. Ordine di lavoro:
-
-1. **I campi già mappati da Stefano** (fatti, sono la base e il modello di qualità).
-2. **I campi vicini e «amici»:** circoli dove Stefano ha relazioni (le gare già fatte sono la prova sociale per chiedere la scorecard ufficiale e un validatore locale).
-3. **I campi più giocati d'Italia** via pipeline OSM + validazione.
-4. **Il resto via editor + comunità**, su richiesta dei giocatori («il tuo campo manca? mappalo in 20 minuti»).
-
-Ogni campo aggiunto è anche un canale di acquisizione: i soci di quel circolo diventano utenti potenziali, e il circolo diventa un partner.
+**Who would really contribute?** Not "the open-source world" in the abstract: club members (they know every hole), pros (the Maestro Method PDF report is their channel), and tech golfers who already map on OSM. The request should be made to them, with the editor ready and one course at a time ("Is your course missing? 20 minutes and you're in").
 
 ---
 
-## 8. Ordine di realizzazione consigliato
+## 6. Remedy 4 — The course refines itself as you play (the bag principle, applied to courses)
 
-1. **Formalizzare il modello dati** (§2) e convertire i campi già mappati nel formato GeoJSON. Subito, costo basso.
-2. **Script di import OSM** (Overpass): per un campo dato, scarica tee/green/fairway/hole e genera la bozza GeoJSON con playing line e landing area proposte (§4).
-3. **Editor web minimo**: mappa satellitare, trascina punti, campi per par/SI/distanze, esporta GeoJSON. È il pezzo che sblocca tutto il resto.
-4. **Repository GitHub `tcaddy-courses`** con schema, validatore automatico, guida per contributori e licenza aperta sui dati (solo dati derivati da fonti aperte o GPS, §3).
-5. **Mappatura dal bot e raffinamento dai colpi** (§6), una volta che gli utenti giocano su campi già presenti.
+Just as club distances are calibrated from GPS shots, so course data is refined through use:
 
-Criterio di successo: un campo nuovo entra in TCaddy in meno di 30 minuti di lavoro umano totale, e migliora da solo a ogni giro giocato.
+- **Real landing areas:** the arrival points of players' drives accumulate into point clouds. The "true" landing area of a hole is where balls really arrive: the bot can propose moving the theoretical landing area onto the centre of the real cloud.
+- **On-course mapping from the bot:** on an unmapped course, the first player can mark tees and greens with a GPS tap while playing ("I'm on the 1st tee" / "I'm at the centre of the green"). Three players marking the same points confirm them by consensus. The course is born from use, without an editor.
+- **Corrections proposed by players:** "The yellow tee on the 7th has moved" → report with GPS position → review in one tap.
+
+Result: data quality grows with users instead of requiring work proportional to the number of courses. It is the structural advantage that competitors' static databases do not have.
 
 ---
 
-*Documento preparato il 9 dicembre 2026. Copertura OpenStreetMap verificata lo stesso giorno su Conero, Marco Simone, Argentario e Poggio dei Medici (vedi §3): ricca sui campi famosi, assente su molti altri. L'editor di mappatura (§5) è quindi il pezzo centrale della strategia, con l'import OSM come acceleratore dove i dati esistono.*
+## 7. Coverage strategy: there is no need to map everything
+
+In Italy, Italian Golf Federation (FIG)-affiliated courses number a few hundred, but golfers are concentrated: the first 30-50 courses by members and attendance cover the great majority of rounds played. Order of work:
+
+1. **The courses already mapped by Stefano** (done, they are the base and the quality model).
+2. **Nearby and "friendly" courses:** clubs where Stefano has relationships (competitions already played are the social proof for asking for the official scorecard and a local validator).
+3. **Italy's most-played courses** via the OSM pipeline + validation.
+4. **The rest via editor + community**, at players' request ("Is your course missing? Map it in 20 minutes").
+
+Every course added is also an acquisition channel: that club's members become potential users, and the club becomes a partner.
+
+---
+
+## 8. Recommended build order
+
+1. **Formalise the data model** (§2) and convert the courses already mapped into GeoJSON format. Straight away, low cost.
+2. **OSM import script** (Overpass): for a given course, downloads tee/green/fairway/hole and generates the draft GeoJSON with proposed playing line and landing areas (§4).
+3. **Minimal web editor**: satellite map, drag points, fields for par/SI/distances, export GeoJSON. It is the piece that unlocks everything else.
+4. **GitHub repository `tcaddy-courses`** with schema, automatic validator, contributor guide and an open licence on the data (only data derived from open sources or GPS, §3).
+5. **Mapping from the bot and refinement from shots** (§6), once users are playing on courses already present.
+
+Success criterion: a new course enters TCaddy in under 30 minutes of total human work, and improves by itself with every round played.
+
+---
+
+*Document prepared on 9 December 2026. OpenStreetMap coverage verified the same day on Conero, Marco Simone, Argentario and Poggio dei Medici (see §3): rich on famous courses, absent on many others. The mapping editor (§5) is therefore the central piece of the strategy, with OSM import as an accelerator where the data exists.*

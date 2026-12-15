@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""TCaddy — Validatore del modello dati campo (§2 di mappatura-campi-scalabile.md).
+"""TCaddy — Validator for the course data model (§2 of mappatura-campi-scalabile.md).
 
-Distingue ERRORI (dati incoerenti, contributo da correggere) da AVVISI
-(dati incompleti ma attesi in una bozza: distanze ufficiali o stroke index
-ancora da inserire da scorecard). Esce con codice 1 solo se ci sono errori.
+Distinguishes ERRORS (inconsistent data, contribution to be fixed) from
+WARNINGS (incomplete data expected in a draft: official distances or stroke
+index still to be entered from the scorecard). Exits with code 1 only if
+there are errors.
 
-Uso:  python3 validate_course.py <campo.json> [--strict]
-Con --strict anche gli avvisi fanno fallire la validazione (per i campi
-pronti alla pubblicazione).
+Usage:  python3 validate_course.py <course.json> [--strict]
+With --strict, warnings also fail validation (for courses ready to publish).
 """
 
 import json
@@ -32,11 +32,11 @@ def line_length_m(line):
 
 
 def path_length_from_tee(line, tee):
-    """Lunghezza del percorso tee -> (proiezione sulla linea) -> green.
+    """Path length tee -> (projection onto the line) -> green.
 
-    La playing line è ancorata al tee giallo; per gli altri tee la distanza
-    attesa si calcola dal loro punto di innesto sulla linea, non dalla
-    lunghezza totale della linea.
+    The playing line is anchored at the yellow tee; for the other tees the
+    expected distance is computed from their join point on the line, not
+    from the total line length.
     """
     total = line_length_m(line)
     acc = 0.0
@@ -57,7 +57,7 @@ def path_length_from_tee(line, tee):
         qx, qy = ax + t * (bx - ax), ay + t * (by - ay)
         d = haversine_m(tee["lat"], tee["lon"], qy, qx)
         if best is None or d < best[0]:
-            # percorso: tee->proiezione + resto della linea dalla proiezione
+            # path: tee->projection + rest of the line from the projection
             rest = haversine_m(qy, qx, by, bx) + line_length_m(line[i + 1:])
             best = (d, d + rest)
     return best[1] if best else line_length_m(line)
@@ -71,27 +71,27 @@ def validate(data):
 
     if n not in (9, 18):
         (warnings if course.get("draft") else errors).append(
-            f"campo: {n} buche (attese 9 o 18)"
+            f"course: {n} holes (expected 9 or 18)"
         )
 
     numbers = [h.get("number") for h in holes]
     if len(set(numbers)) != len(numbers):
-        errors.append("campo: numeri di buca duplicati")
+        errors.append("course: duplicate hole numbers")
     if sorted(numbers) != list(range(1, n + 1)):
         (warnings if course.get("draft") else errors).append(
-            f"campo: numeri buca {sorted(numbers)} non sono 1..{n}"
+            f"course: hole numbers {sorted(numbers)} are not 1..{n}"
         )
 
     sis = [h.get("stroke_index") for h in holes]
     if all(s is not None for s in sis):
         if sorted(sis) != list(range(1, n + 1)):
-            errors.append(f"campo: stroke index {sorted(sis)} non è una permutazione di 1..{n}")
+            errors.append(f"course: stroke index {sorted(sis)} is not a permutation of 1..{n}")
     elif any(s is not None for s in sis):
-        warnings.append("campo: stroke index presente solo su alcune buche")
+        warnings.append("course: stroke index present on only some holes")
     else:
-        warnings.append("campo: stroke index assente (da inserire da scorecard)")
+        warnings.append("course: stroke index missing (to be entered from the scorecard)")
 
-    # Centro campo per il controllo di plausibilità delle coordinate.
+    # Course center for the coordinate plausibility check.
     pts = []
     for h in holes:
         for t in (h.get("tees") or {}).values():
@@ -107,37 +107,37 @@ def validate(data):
         num = h.get("number", "?")
         par = h.get("par")
         if par is None or not (3 <= par <= 6):
-            errors.append(f"buca {num}: par {par} fuori intervallo 3..6")
+            errors.append(f"hole {num}: par {par} outside range 3..6")
             par = par or 4
 
         expected_landings = 0 if par <= 3 else (1 if par == 4 else 2)
         got = len(h.get("landing_areas") or [])
         if got != expected_landings:
             warnings.append(
-                f"buca {num}: {got} landing area per un par {par} (attese {expected_landings}; scelta manuale ammessa)"
+                f"hole {num}: {got} landing areas for a par {par} (expected {expected_landings}; manual choice allowed)"
             )
 
         line = h.get("playing_line") or []
         if len(line) < 2:
-            errors.append(f"buca {num}: playing line con meno di 2 punti")
+            errors.append(f"hole {num}: playing line with fewer than 2 points")
             continue
         length = line_length_m(line)
 
         tees = h.get("tees") or {}
         for color in ("white", "yellow", "red"):
             if color not in tees:
-                warnings.append(f"buca {num}: tee {color} assente")
+                warnings.append(f"hole {num}: tee {color} missing")
         for color, t in tees.items():
             dist = t.get("official_distance_m")
             if dist is None:
-                warnings.append(f"buca {num}: distanza ufficiale tee {color} da inserire")
+                warnings.append(f"hole {num}: official distance for tee {color} to be entered")
             else:
                 expected = path_length_from_tee(line, t)
                 dev = abs(dist - expected) / expected if expected else 0
                 if dev > 0.08:
                     warnings.append(
-                        f"buca {num}: distanza ufficiale {color} {dist} m vs percorso dal tee "
-                        f"{expected:.0f} m (scarto {dev:.0%}, oltre l'8%: controllare geometria)"
+                        f"hole {num}: official distance {color} {dist} m vs path from tee "
+                        f"{expected:.0f} m (deviation {dev:.0%}, over 8%: check geometry)"
                     )
 
         gc = h.get("green_center") or {}
@@ -145,19 +145,19 @@ def validate(data):
             d_end = haversine_m(gc["lat"], gc["lon"], line[-1][1], line[-1][0])
             if d_end > 60:
                 warnings.append(
-                    f"buca {num}: centro green a {d_end:.0f} m dalla fine della playing line"
+                    f"hole {num}: green center {d_end:.0f} m from the end of the playing line"
                 )
             if center and haversine_m(gc["lat"], gc["lon"], center[0], center[1]) > 5000:
-                errors.append(f"buca {num}: coordinate green implausibili (>5 km dal centro campo)")
+                errors.append(f"hole {num}: implausible green coordinates (>5 km from course center)")
 
         for la in h.get("landing_areas") or []:
-            # La landing deve stare vicino alla linea: controllo sul punto più prossimo.
+            # The landing must be near the line: check against the nearest point.
             d_min = min(
                 haversine_m(la["lat"], la["lon"], p[1], p[0]) for p in line
             )
             if d_min > 120:
                 warnings.append(
-                    f"buca {num}: landing area a {d_min:.0f} m dalla playing line"
+                    f"hole {num}: landing area {d_min:.0f} m from the playing line"
                 )
 
     return errors, warnings
@@ -172,15 +172,15 @@ def main():
         data = json.load(f)
     errors, warnings = validate(data)
     name = data.get("course", {}).get("name", sys.argv[1])
-    print(f"Validazione {name}: {len(errors)} errori, {len(warnings)} avvisi")
+    print(f"Validation {name}: {len(errors)} errors, {len(warnings)} warnings")
     for e in errors:
-        print(f"  ERRORE  {e}")
+        print(f"  ERROR  {e}")
     for w in warnings:
-        print(f"  avviso  {w}")
+        print(f"  warning  {w}")
     if errors or (strict and warnings):
-        print("Esito: NON VALIDO" + (" (modalità strict)" if strict and not errors else ""))
+        print("Result: INVALID" + (" (strict mode)" if strict and not errors else ""))
         return 1
-    print("Esito: valido" + (" come bozza (avvisi da completare)" if warnings else ""))
+    print("Result: valid" + (" as a draft (warnings to be completed)" if warnings else ""))
     return 0
 
 
