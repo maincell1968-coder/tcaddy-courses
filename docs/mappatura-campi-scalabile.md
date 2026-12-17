@@ -4,7 +4,8 @@
 
 For each course, by hand on Google Maps:
 
-1. Mark the **white, yellow and red** tees of every hole.
+1. Mark the **white, yellow and red** tees of every hole,
+   where the course has them.
 2. Build the database of **official distances** for every hole (from the scorecard).
 3. Select the **centre of the green** for every hole.
 4. Trace the **playing line** from the tee to the centre of the green:
@@ -110,7 +111,7 @@ On GitHub, on its own, a repository of GeoJSON files is not enough: almost no go
 
 1. Search for the course (name or map) → the satellite view centred on the course opens.
 2. If OSM has data, tees/greens/fairways are already preloaded and the playing line is already proposed.
-3. The contributor, hole by hole: drags the tees (white/yellow/red) into the right place, confirms the centre of the green, fixes the landing area, enters par, stroke index and official distances from the scorecard.
+3. The contributor, hole by hole: drags the tees (white/yellow/red, where the course has them) into the right place, confirms the centre of the green, fixes the landing area, enters par, stroke index and official distances from the scorecard.
 4. "Submit" button: the editor generates the GeoJSON file and opens the pull request on the repository (or sends it to a TCaddy review queue, for those without a GitHub account).
 5. Immediate automatic validation (§2) + light human review for each author's first contributions.
 

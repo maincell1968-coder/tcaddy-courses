@@ -31,7 +31,8 @@ read them before your first submission.
    Coordinates traced on free satellite imagery,
    or collected with your own GPS, are welcome.
 3. **Facts only, no protected material.**
-   White/yellow/red tee distances,
+   White, yellow and red tee distances,
+   where the course has them,
    numbers, coordinates, par and stroke index: yes.
    Photos, plans, logos,
    scorecard graphics or text: no.

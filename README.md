@@ -2,7 +2,9 @@
 
 Tools and data to map golf courses
 in the TCaddy format:
-white/yellow/red tees, green centre,
+white, yellow and red tee distances,
+where the course has them,
+green centre,
 playing line with landing areas,
 official distances.
 
