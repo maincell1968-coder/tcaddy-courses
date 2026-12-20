@@ -69,6 +69,23 @@ read them before your first submission.
    the source of the data
    and how you verified the positions.
 
+## Why numbers only
+
+A distance, a par, a stroke index are facts.
+Nobody owns the fact
+that a hole is 365 metres long.
+European database law (Directive 96/9/EC)
+protects the investment in collecting
+existing data, not the creation of the data
+(Court of Justice, C-203/02,
+British Horseracing Board v William Hill).
+That is why this project collects numbers
+from declared sources, one course at a time,
+and never extracts in bulk
+from commercial or federation databases.
+The playing line and the landing areas
+are built here, not copied.
+
 ## Clubs and rights holders
 
 Are you a club, and do you want to correct,
