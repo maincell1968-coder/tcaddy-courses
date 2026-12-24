@@ -176,7 +176,7 @@ function courseChecks(){
 }
 function marker(lat,lon,color,label,onMove,onShiftClick){
   const m=L.circleMarker([lat,lon],{radius:8,color:'#222',weight:1,fillColor:color,fillOpacity:.95}).addTo(layer);
-  m.bindTooltip(label);
+  m.bindTooltip(label,{permanent:label.startsWith('Landing'),direction:'top',offset:[0,-10]});
   m.on('mousedown',ev=>{if(onShiftClick&&ev.originalEvent&&ev.originalEvent.shiftKey){onShiftClick();return;}
     map.dragging.disable();
     const mv=ev=>{m.setLatLng(ev.latlng);onMove(ev.latlng);draw(false);};
@@ -193,7 +193,7 @@ function draw(fit=true){
   for(const c of['white','yellow','red']) if(h.tees[c])
     marker(h.tees[c].lat,h.tees[c].lon,colors[c],`Tee ${c}`,ll=>{h.tees[c].lat=+ll.lat.toFixed(6);h.tees[c].lon=+ll.lng.toFixed(6);rebuildLine(h);});
   h.landing_areas.forEach((l,i)=>{L.circle([l.lat,l.lon],{radius:l.radius_m,color:'#fb8c00',fillOpacity:.25}).addTo(layer);
-    marker(l.lat,l.lon,'#fb8c00',`Landing ${i+1} (Shift+click to remove)`,ll=>{l.lat=+ll.lat.toFixed(6);l.lon=+ll.lng.toFixed(6);rebuildLine(h);},
+    marker(l.lat,l.lon,'#fb8c00',`Landing ${i+1}: ${Math.round(dist([h.tees.yellow.lon,h.tees.yellow.lat],[l.lon,l.lat]))} m from yellow tee (Shift+click to remove)`,ll=>{l.lat=+ll.lat.toFixed(6);l.lon=+ll.lng.toFixed(6);rebuildLine(h);},
       ()=>{h.landing_areas.splice(i,1);rebuildLine(h);render();setStatus(`Landing ${i+1} removed from hole ${h.number} (now ${h.landing_areas.length}).`);});});
   marker(h.green_center.lat,h.green_center.lon,'#2e9e5b','Green center',ll=>{h.green_center.lat=+ll.lat.toFixed(6);h.green_center.lon=+ll.lng.toFixed(6);rebuildLine(h);});
   if(fit)map.fitBounds(L.latLngBounds(h.playing_line.map(p=>[p[1],p[0]])).pad(0.35));
