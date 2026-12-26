@@ -317,7 +317,10 @@ async function loadCourseAt(name,lat,lon){
     hole.landing_areas=landings(line,par);
     const colors=['white','yellow','red'];
     const picks=near.length===3?near:(near.length===2?[null,near[0],near[1]]:(near.length===1?[null,near[0],null]:[null,{lat:start[1],lon:start[0]},null]));
-    picks.forEach((t,i)=>{if(!t)return;
+    picks.forEach((t,i)=>{
+      if(!t){const y=picks[1]||{lat:start[1],lon:start[0]};
+        const dir=i===0?-1:1, dLat=(end[1]-start[1]), dLon=(end[0]-start[0]), L=Math.hypot(dLat,dLon)||1;
+        t={lat:y.lat-dir*dLat/L*0.00018,lon:y.lon-dir*dLon/L*0.00018};}
       const d=Math.round(dist([t.lon,t.lat],[hole.landing_areas[0]?hole.landing_areas[0].lon:green.lon,hole.landing_areas[0]?hole.landing_areas[0].lat:green.lat])
         +(hole.landing_areas.length?lineLen([[hole.landing_areas[0].lon,hole.landing_areas[0].lat],...hole.landing_areas.slice(1).map(l=>[l.lon,l.lat]),[green.lon,green.lat]]):0));
       hole.tees[colors[i]]={lat:+t.lat.toFixed(6),lon:+t.lon.toFixed(6),official_distance_m:d,
