@@ -86,7 +86,7 @@
 <script>
 let DATA = {"course": {"id": "", "name": "New course", "city": "", "country": "", "holes_count": 0, "source": "", "version": 1, "mapped_by": [], "validated": false, "draft": true}, "holes": []};
 let cur = 0, layer = L.layerGroup();
-const map = L.map('map');
+const map = L.map('map').setView([43.2307,12.3403],14);
 const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {attribution:'Esri World Imagery'});
 const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap contributors'});
 sat.addTo(map); L.control.layers({Satellite:sat, Map:osm}).addTo(map); layer.addTo(map);
@@ -242,17 +242,6 @@ document.getElementById('addLanding').onclick=()=>{const h=DATA.holes[cur];if(!h
   placingLanding=true; setStatus(`Click on the map where you want the new landing for hole ${h.number} (e.g. on the dogleg).`);};
 document.getElementById('removeLanding').onclick=()=>{const h=DATA.holes[cur];if(!h||!h.landing_areas.length){setStatus('No landing to remove on this hole.');return;}
   h.landing_areas.pop(); rebuildLine(h); render(); setStatus(`Last landing removed from hole ${h.number} (now ${h.landing_areas.length}).`);};
-document.getElementById('goPlace').onclick=async()=>{
-  const q=document.getElementById('placeSearch').value.trim(); if(!q)return;
-  setStatus('Searching…');
-  try{
-    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));
-    const j=await r.json();
-    if(!j.length){setStatus('Place not found: try the club or city name.');return;}
-    map.setView([+j[0].lat,+j[0].lon],16);
-    setStatus('Found: '+j[0].display_name);
-  }catch(err){setStatus('Search failed (network?): try again shortly.');}
-};
 document.getElementById('newCourse').onclick=()=>{
   const name=prompt('Course name','Conero Golf Club'); if(!name)return;
   DATA={course:{id:slugify(name),name:name,city:'',country:'IT',holes_count:18,source:'manual editor mapping',version:1,mapped_by:['editor'],validated:false,draft:true},holes:[]};
