@@ -16,13 +16,17 @@ Satellite map, draggable points,
 automatic playing line, live checks,
 JSON export/import.
 
-- **New course:** search for the course,
-  then "New empty course",
-  then "Add hole (2 clicks)":
-  yellow tee, green centre.
-  Par is estimated from the distance.
-  Drag the white/red tees and landing areas
-  onto their true positions.
+- **Load a course by name:** type the course name,
+  press "Load course" and choose the right result.
+  Holes, white/yellow/red tees, green centres, par
+  and landing areas load from OpenStreetMap as a draft.
+  Verify hole by hole, drag any point that is off,
+  move the landing where the hole is really played,
+  then "Confirm hole and next".
+  Distances start as estimates from the line:
+  check them against the scorecard.
+  Where OpenStreetMap has no numbered holes,
+  use "New empty course" and "Add hole (2 clicks)".
 - **Landing areas:** proposed automatically
   from the par (par 4: 1, par 5: 2).
   Add or remove them by hand
