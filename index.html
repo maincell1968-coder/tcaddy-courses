@@ -55,15 +55,17 @@
   <button class="act" id="export">Export course JSON</button>
   <button class="act ghost" id="importBtn">Import JSON…</button>
   <input type="file" id="importFile" accept=".json" style="display:none">
-  <h2>New course (e.g. Conero)</h2>
+  <h2>Load a course by name</h2>
   <div class="row">
     <input id="placeSearch" value="Conero Golf Club" style="width:190px" aria-label="Search for a course or place">
-    <button class="act ghost" id="goPlace">Go</button>
+    <button class="act" id="loadCourse">Load course</button>
   </div>
+  <div id="placeResults" style="font-size:12px;margin-top:6px"></div>
+  <button class="act" id="confirmHole">Confirm hole and next</button>
   <button class="act ghost" id="newCourse">New empty course</button>
   <button class="act ghost" id="addHole">Add hole (2 clicks)</button>
   <button class="act ghost" id="osmRef">OSM golf reference</button>
-  <div id="placeStatus" style="font-size:12px;margin-top:6px;color:#444">For a new course: search for the course, create the empty course, then add holes with 2 clicks (yellow tee, green center).</div>
+  <div id="placeStatus" style="font-size:12px;margin-top:6px;color:#444">Type the course name and press Load course: holes, white/yellow/red tees, green centers, par and landing areas are loaded from OpenStreetMap as a draft. Verify hole by hole, move the landing, then Confirm hole and next.</div>
   <div class="legend">
     <span class="dot" style="background:#fff"></span>white tee
     <span class="dot" style="background:#ffd400"></span>yellow
@@ -160,6 +162,7 @@ function holeChecks(h){
     if(!h.tees[c]){w.push(`tee ${c} missing`);continue;}
     const d=h.tees[c].official_distance_m;
     if(d==null)w.push(`official distance ${c} to be entered`);
+    else if(h.tees[c].distance_source&&h.tees[c].distance_source.startsWith('estimated'))w.push(`distance ${c} ${d} m estimated from the line: verify against the scorecard`);
     else if(Math.abs(d-L0)/L0>0.08)w.push(`distance ${c} ${d} m vs line ${Math.round(L0)} m: deviation over 8%`);
   }
   return{e,w};
@@ -213,7 +216,7 @@ function render(){
   const hb=document.getElementById('holes'); hb.innerHTML='';
   DATA.holes.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.number;
     if(i===cur)b.classList.add('sel');
-    const c=holeChecks(x); if(!c.e.length&&!c.w.length)b.classList.add('done');
+    if(x.confirmed)b.classList.add('done');
     b.onclick=()=>{cur=i;render();}; hb.appendChild(b);});
   const set=(id,v)=>document.getElementById(id).value=v??'';
   set('par',h.par); set('si',h.stroke_index); set('linelen',Math.round(lineLen(h.playing_line)));
@@ -282,6 +285,74 @@ document.getElementById('osmRef').onclick=async()=>{
     }
     setStatus(n?`OSM reference loaded: ${n} golf features within 3 km.`:'No OSM golf features within 3 km: mapping here starts from scratch.');
   }catch(err){setStatus('Overpass did not respond (it may be overloaded): try again shortly.');}
+};
+
+function centroidOf(geom){let la=0,lo=0;geom.forEach(p=>{la+=p.lat;lo+=p.lon;});return{lat:la/geom.length,lon:lo/geom.length};}
+async function loadCourseAt(name,lat,lon){
+  setStatus('Loading holes, tees and greens from OpenStreetMap…');
+  const query=`[out:json][timeout:30];(way["golf"~"hole|tee|green"](around:2500,${lat},${lon});node["golf"~"tee|green"](around:2500,${lat},${lon}););out geom;`;
+  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(query)});
+  const j=await r.json(); const els=j.elements||[];
+  const holeWays=els.filter(e=>e.tags&&e.tags.golf==='hole'&&e.geometry&&e.geometry.length>1);
+  const tees=els.filter(e=>e.tags&&e.tags.golf==='tee').map(e=>e.geometry?centroidOf(e.geometry):{lat:e.lat,lon:e.lon});
+  const greens=els.filter(e=>e.tags&&e.tags.golf==='green').map(e=>e.geometry?centroidOf(e.geometry):{lat:e.lat,lon:e.lon});
+  const byRef={};
+  for(const w of holeWays){const ref=parseInt((w.tags.ref||'').replace(/[^0-9]/g,''),10);
+    if(ref>=1&&ref<=18&&!byRef[ref])byRef[ref]=w;}
+  const refs=Object.keys(byRef).map(Number).sort((a,b)=>a-b);
+  if(refs.length<9){setStatus(`Only ${refs.length} numbered holes found in OpenStreetMap here: this course is not mapped enough yet. Use the manual 2-click holes.`);return;}
+  const holes=refs.map(ref=>{
+    const w=byRef[ref], line=w.geometry.map(p=>[p.lon,p.lat]);
+    const start=line[0], end=line[line.length-1];
+    let green={lat:end[1],lon:end[0]}, gd=1e18;
+    for(const g of greens){const d=dist(end,[g.lon,g.lat]); if(d<gd){gd=d;green=g;}}
+    if(gd>120)green={lat:end[1],lon:end[0]};
+    let near=tees.filter(t=>dist(start,[t.lon,t.lat])<90)
+      .sort((a,b)=>dist([b.lon,b.lat],[green.lon,green.lat])-dist([a.lon,a.lat],[green.lon,green.lat]));
+    if(near.length>3)near=[near[1],near[Math.floor(near.length/2)],near[near.length-1]];
+    const par=parseInt(w.tags.par,10)||(lineLen(line)<230?3:(lineLen(line)<430?4:5));
+    const hole={number:ref,par:par,stroke_index:parseInt(w.tags.handicap,10)||null,confirmed:false,
+      tees:{},green_center:{lat:+green.lat.toFixed(6),lon:+green.lon.toFixed(6)},
+      playing_line:line,playing_line_length_m:Math.round(lineLen(line)),landing_areas:[]};
+    hole.landing_areas=landings(line,par);
+    const colors=['white','yellow','red'];
+    const picks=near.length===3?near:(near.length===2?[null,near[0],near[1]]:(near.length===1?[null,near[0],null]:[null,{lat:start[1],lon:start[0]},null]));
+    picks.forEach((t,i)=>{if(!t)return;
+      const d=Math.round(dist([t.lon,t.lat],[hole.landing_areas[0]?hole.landing_areas[0].lon:green.lon,hole.landing_areas[0]?hole.landing_areas[0].lat:green.lat])
+        +(hole.landing_areas.length?lineLen([[hole.landing_areas[0].lon,hole.landing_areas[0].lat],...hole.landing_areas.slice(1).map(l=>[l.lon,l.lat]),[green.lon,green.lat]]):0));
+      hole.tees[colors[i]]={lat:+t.lat.toFixed(6),lon:+t.lon.toFixed(6),official_distance_m:d,
+        distance_source:'estimated from OSM line, verify against the scorecard'};});
+    if(!hole.tees.yellow)hole.tees.yellow={lat:+start[1].toFixed(6),lon:+start[0].toFixed(6),official_distance_m:Math.round(lineLen(line)),distance_source:'estimated from OSM line, verify against the scorecard'};
+    rebuildLine(hole); return hole;
+  });
+  DATA={course:{id:slugify(name),name:name,city:'',country:'',holes_count:holes.length,
+    source:'OpenStreetMap draft (ODbL), verified hole by hole in the editor',version:1,mapped_by:['editor'],validated:false,draft:true},holes:holes};
+  cur=0; render();
+  setStatus(`Loaded ${holes.length} holes for ${name}. Verify hole 1: tees, green center and landing, then Confirm hole and next. Distances are estimated from the line until checked against the scorecard.`);
+}
+document.getElementById('loadCourse').onclick=async()=>{
+  const q=document.getElementById('placeSearch').value.trim(); if(!q)return;
+  setStatus('Searching for the course…');
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q='+encodeURIComponent(q));
+    const j=await r.json(); const box=document.getElementById('placeResults'); box.innerHTML='';
+    if(!j.length){setStatus('Course not found: try the club name plus the city.');return;}
+    if(j.length===1){map.setView([+j[0].lat,+j[0].lon],15);await loadCourseAt(q,+j[0].lat,+j[0].lon);return;}
+    setStatus('Choose the right course:');
+    j.forEach(x=>{const b=document.createElement('button');b.className='act ghost';b.style.display='block';b.style.textAlign='left';
+      b.textContent=x.display_name;
+      b.onclick=async()=>{box.innerHTML='';map.setView([+x.lat,+x.lon],15);await loadCourseAt(q,+x.lat,+x.lon);};
+      box.appendChild(b);});
+  }catch(err){setStatus('Search or OpenStreetMap did not respond: try again shortly.');}
+};
+document.getElementById('confirmHole').onclick=()=>{
+  const h=DATA.holes[cur]; if(!h){setStatus('Load a course first.');return;}
+  h.confirmed=true;
+  const next=DATA.holes.findIndex((x,i)=>i>cur&&!x.confirmed);
+  const first=DATA.holes.findIndex(x=>!x.confirmed);
+  if(next>=0){cur=next;render();setStatus(`Hole ${h.number} confirmed. Now verify hole ${DATA.holes[cur].number}.`);}
+  else if(first>=0){cur=first;render();setStatus(`Hole ${h.number} confirmed. Back to hole ${DATA.holes[cur].number}, still to verify.`);}
+  else{render();setStatus('All holes confirmed. Export the course JSON and send it to info@tcaddy.com.');}
 };
 document.getElementById('export').onclick=()=>{
   const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});
