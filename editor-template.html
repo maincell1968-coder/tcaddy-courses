@@ -156,6 +156,11 @@ function rebuildLine(h){
 }
 function holeChecks(h){
   const e=[],w=[],L0=lineLen(h.playing_line);
+  const bad=(p)=>!p||typeof p.lat!=='number'||typeof p.lon!=='number'||!isFinite(p.lat)||!isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180;
+  if(bad(h.tees.yellow))e.push('yellow tee has no coordinates (lat/lon): altimetry cannot work');
+  for(const c of['white','red']) if(h.tees[c]&&bad(h.tees[c]))e.push(`tee ${c} has no coordinates (lat/lon): altimetry cannot work`);
+  if(bad(h.green_center))e.push('green center has no coordinates (lat/lon): altimetry cannot work');
+  h.landing_areas.forEach((l,i)=>{if(bad(l))e.push(`landing ${i+1} has no coordinates (lat/lon)`);});
   const exp=h.par<=3?0:(h.par===4?1:2);
   if(h.landing_areas.length!==exp)w.push(`landing areas: ${h.landing_areas.length}, expected ${exp} for par ${h.par} (manual choice: fine if the dogleg requires it)`);
   for(const c of['white','yellow','red']){
@@ -347,6 +352,8 @@ document.getElementById('confirmHole').onclick=()=>{
   else{render();setStatus('All holes confirmed. Export the course JSON and send it to info@tcaddy.com.');}
 };
 document.getElementById('export').onclick=()=>{
+  const missing=DATA.holes.filter(h=>holeChecks(h).e.some(x=>x.includes('coordinates')));
+  if(missing.length){setStatus('Export blocked: holes '+missing.map(h=>h.number).join(', ')+' are missing coordinates (lat/lon). TCaddy altimetry needs the position of every tee, green center and landing, not only distances.');return;}
   const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download=(DATA.course.id||'course')+'.json';a.click();};
