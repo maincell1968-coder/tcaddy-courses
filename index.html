@@ -50,6 +50,9 @@
   </div>
   <div style="font-size:12px;color:#444">Add or remove landings manually: the count is no longer tied to par (the editor warns, it does not block). Shift+click a landing to remove it.</div>
   <div id="checks"></div>
+  <h3 style="margin:10px 0 4px">Point coordinates (live)</h3>
+  <div id="coords" style="font-size:12px;font-family:monospace;line-height:1.5"></div>
+  <div style="font-size:12px;color:#444">Numbers move as you drag a point on the map. When you release it, those are the coordinates saved in the exported JSON.</div>
   <h2>Course</h2>
   <div id="courseChecks" style="font-size:12px"></div>
   <button class="act" id="export">Export course JSON</button>
@@ -182,12 +185,24 @@ function courseChecks(){
   const done=hs.filter(h=>{const c=holeChecks(h);return!c.e.length&&!c.w.length;}).length;
   return{e,w,done};
 }
+
+function fmt(p){return p?`${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`:'—';}
+function updateCoords(){
+  const el=document.getElementById('coords'); if(!el||!DATA.holes.length)return;
+  const h=DATA.holes[cur]; if(!h)return;
+  el.innerHTML=
+    `Tee white: ${fmt(h.tees.white)}<br>`+
+    `Tee yellow: ${fmt(h.tees.yellow)}<br>`+
+    `Tee red: ${fmt(h.tees.red)}<br>`+
+    h.landing_areas.map((l,i)=>`Landing ${i+1}: ${fmt(l)}<br>`).join('')+
+    `Green center: ${fmt(h.green_center)}`;
+}
 function marker(lat,lon,color,label,onMove,onShiftClick){
   const m=L.circleMarker([lat,lon],{radius:8,color:'#222',weight:1,fillColor:color,fillOpacity:.95}).addTo(layer);
   m.bindTooltip(label,{permanent:label.startsWith('Landing'),direction:'top',offset:[0,-10]});
   m.on('mousedown',ev=>{if(onShiftClick&&ev.originalEvent&&ev.originalEvent.shiftKey){onShiftClick();return;}
     map.dragging.disable();
-    const mv=ev=>{m.setLatLng(ev.latlng);onMove(ev.latlng);draw(false);};
+    const mv=ev=>{m.setLatLng(ev.latlng);onMove(ev.latlng);draw(false);updateCoords();};
     map.on('mousemove',mv);
     map.once('mouseup',()=>{map.off('mousemove',mv);map.dragging.enable();render();});
   });
@@ -235,7 +250,7 @@ function render(){
   document.getElementById('courseChecks').innerHTML =
     `<div>Holes complete: <b>${cc.done}/${DATA.holes.length}</b></div>` +
     cc.e.map(x=>`<div class="err">✖ ${x}</div>`).join('') + cc.w.map(x=>`<div class="warn">⚠ ${x}</div>`).join('');
-  draw();
+  draw(); updateCoords();
 }
 function bind(id,fn){document.getElementById(id).addEventListener('change',e=>{if(!DATA.holes[cur])return;fn(e.target.value);render();});}
 bind('par',v=>{const h=DATA.holes[cur];h.par=+v||4;adjustLandings(h);rebuildLine(h);});
